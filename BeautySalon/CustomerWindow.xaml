@@ -5,14 +5,14 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:BeautySalon"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800" HorizontalAlignment="Center" WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="CenterScreen">
+        Title="MainWindow" Height="300" Width="470" HorizontalAlignment="Center" WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="CenterScreen">
     <Window.Resources>
-     
+
         <Style TargetType="Border">
             <Setter Property="CornerRadius" Value="10"/>
         </Style>
         <Style TargetType="TextBlock">
-            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontSize" Value="16"/>
             <Setter Property="FontWeight" Value="DemiBold"/>
         </Style>
         <Style TargetType="StackPanel">
@@ -37,17 +37,14 @@
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="20"/>
             </Grid.RowDefinitions>
-            <StackPanel  Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2">
+            <StackPanel  Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Height="42">
                 <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <ComboBox Width="301" HorizontalAlignment="Right" Grid.Row="0" Grid.Column="1"/>
-                    <TextBlock x:Name="FullNameBlock" HorizontalAlignment="Left" Grid.Row="0" Grid.Column="0" Margin="5,5,0,0" />
+                    <ComboBox x:Name="Menu" HorizontalAlignment="Right" VerticalAlignment="Center" Width="200"   Grid.Column="1" Margin="0,5,5, 0"/>
+                    <TextBlock x:Name="FullNameBlock" VerticalAlignment="Center" Grid.Column="0" Margin="5,5,0,0" />
                 </Grid>
             </StackPanel>
             <Button x:Name="Closeme" Grid.Row="0" Grid.Column="3" Width="20" Height="20" Click="close_click">

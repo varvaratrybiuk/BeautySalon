@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
 using BeautySalonDB.Models;
@@ -88,6 +89,16 @@ namespace BeautySalonDB
                 }
                
             }
+        }
+        public List<string> City()
+        {
+           
+            using (ApplicationConfig db = new())
+            {
+                return db.Database.SqlQuery<string>($"SELECT CONCAT(city, ', ', street_name ) FROM Salon_Locations").ToList();
+                
+            }
+            
         }
     }
 }

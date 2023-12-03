@@ -16,18 +16,24 @@
     <Compile Update="RegPage.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="WorkerWindow.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <Page Update="LogPage.xaml">
       <SubType>Designer</SubType>
     </Page>
-    <Page Update="MainWindow.xaml">
+    <Page Update="CustomerWindow.xaml">
       <SubType>Designer</SubType>
     </Page>
     <Page Update="GreetingWindow.xaml">
       <SubType>Designer</SubType>
     </Page>
     <Page Update="RegPage.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="WorkerWindow.xaml">
       <SubType>Designer</SubType>
     </Page>
   </ItemGroup>

@@ -22,6 +22,8 @@ namespace BeautySalon
         {
             InitializeComponent();
             FullNameBlock.Text = User.FullName;
+            Menu.ItemsSource = new List<string> { "Додати замовлення", "Переглянути замовлення" };
+            Menu.SelectedIndex = 0;
         }
 
         private void close_click(object sender, RoutedEventArgs e)
@@ -29,6 +31,6 @@ namespace BeautySalon
             this.Close();
         }
 
-        
+       
     }
 }
