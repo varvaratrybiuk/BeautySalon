@@ -1,0 +1,12 @@
+C:\Users\User\source\repos\BeautySalon\BeautySalonDB\bin\Debug\net8.0\BeautySalonDB.deps.json
+C:\Users\User\source\repos\BeautySalon\BeautySalonDB\bin\Debug\net8.0\BeautySalonDB.dll
+C:\Users\User\source\repos\BeautySalon\BeautySalonDB\bin\Debug\net8.0\BeautySalonDB.pdb
+C:\Users\User\source\repos\BeautySalon\BeautySalonDB\obj\Debug\net8.0\BeautySalonDB.csproj.AssemblyReference.cache
+C:\Users\User\source\repos\BeautySalon\BeautySalonDB\obj\Debug\net8.0\BeautySalonDB.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\User\source\repos\BeautySalon\BeautySalonDB\obj\Debug\net8.0\BeautySalonDB.AssemblyInfoInputs.cache
+C:\Users\User\source\repos\BeautySalon\BeautySalonDB\obj\Debug\net8.0\BeautySalonDB.AssemblyInfo.cs
+C:\Users\User\source\repos\BeautySalon\BeautySalonDB\obj\Debug\net8.0\BeautySalonDB.csproj.CoreCompileInputs.cache
+C:\Users\User\source\repos\BeautySalon\BeautySalonDB\obj\Debug\net8.0\BeautySalonDB.dll
+C:\Users\User\source\repos\BeautySalon\BeautySalonDB\obj\Debug\net8.0\refint\BeautySalonDB.dll
+C:\Users\User\source\repos\BeautySalon\BeautySalonDB\obj\Debug\net8.0\BeautySalonDB.pdb
+C:\Users\User\source\repos\BeautySalon\BeautySalonDB\obj\Debug\net8.0\ref\BeautySalonDB.dll
