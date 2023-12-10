@@ -24,11 +24,27 @@ namespace BeautySalon
             FullNameBlock.Text = User.FullName;
             Menu.ItemsSource = new List<string> { "Додати замовлення", "Переглянути замовлення" };
             Menu.SelectedIndex = 0;
+            
         }
 
         private void close_click(object sender, RoutedEventArgs e)
         {
             this.Close();
+        }
+
+       
+
+        private void Menu_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (Menu.SelectedIndex == 0)
+            {
+                Orders.Content = new MakeanOrder();
+
+            }
+            else
+            {
+                Orders.Content = new SeeMyAllOrders();
+            }
         }
 
        

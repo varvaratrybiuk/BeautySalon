@@ -66,3 +66,7 @@ C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Cust
 C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\WorkerWindow.g.cs
 C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\CustomerWindow.baml
 C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\WorkerWindow.baml
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\MakeanOrder.g.cs
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\MakeanOrder.baml
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\SeeMyAllOrders.g.cs
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\SeeMyAllOrders.baml

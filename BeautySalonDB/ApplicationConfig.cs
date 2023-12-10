@@ -1,5 +1,6 @@
 ﻿using BeautySalonDB.Models;
 using BeautySalonDB.Procedures;
+using BeautySalonDB.Select;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -21,7 +22,8 @@ namespace BeautySalonDB
 
         public DbSet<InitializateUserWorker> initializateUserWorkers { get; set; }
 
-
+        public DbSet<SelectLocation> selectLocations { get; set; }
+        public DbSet<SeeMyOrders> seeMyOrders { get; set; }
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.UseSqlServer("Server=DESKTOP-M0R9TCP;Database=BeautySalon;Trusted_Connection=True;TrustServerCertificate=true;");
@@ -51,6 +53,8 @@ namespace BeautySalonDB
                 .HasForeignKey(w => w.id_ord).IsRequired();
             modelBuilder.Entity<InitializateUserCutomer>().HasNoKey();
             modelBuilder.Entity<InitializateUserWorker>().HasNoKey();
+            modelBuilder.Entity<SelectLocation>().HasNoKey();
+            modelBuilder.Entity<SeeMyOrders>().HasNoKey();
         }
 
     }

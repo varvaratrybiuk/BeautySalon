@@ -6,10 +6,12 @@ using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
 using BeautySalonDB.Models;
+using BeautySalonDB.Select;
 using BeautySalonDB.Procedures;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualBasic;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 
 namespace BeautySalonDB
@@ -90,13 +92,43 @@ namespace BeautySalonDB
                
             }
         }
-        public List<string> City()
+        public List<SelectLocation> City()
         {
            
             using (ApplicationConfig db = new())
             {
-                return db.Database.SqlQuery<string>($"SELECT CONCAT(city, ', ', street_name ) FROM Salon_Locations").ToList();
-                
+                var location = db.selectLocations.FromSql($"SELECT id_salon, CONCAT(city, ', ', street_name ) as Salonstreet FROM Salon_Locations").ToList();
+                return location;
+            }
+            
+        }
+        public List<string> SalonWorkers(int id_salon)
+        {
+            using (ApplicationConfig db = new())
+            {
+                return db.Database.SqlQuery<string>($"SELECT CONCAT(wname, ' ', wlastname, ', ', position) FROM SalonWorkers WHERE id_salon = {id_salon}").ToList();
+            }
+        }
+        public string MakeanOrder( int id_cus, DateTime date ,int discount ,int id_service)
+        {
+            var message = new SqlParameter
+            {
+                ParameterName = "message",
+                SqlDbType = SqlDbType.NVarChar,
+                Direction = ParameterDirection.Output,
+            };
+            using (ApplicationConfig db = new())
+            {
+                db.Database.SqlQuery<string>($"ECEX dbo.MakeanOrder {id_cus}, {date}, {discount}, {id_service}, {message}");
+            }
+            return message.ToString();
+        }
+        public List<SeeMyOrders> SeemyOrders(int id_cus, DateTime date)
+        {
+            using (ApplicationConfig db = new())
+            {
+                var orders = db.seeMyOrders.FromSql($"EXEC SeeMyOrders {id_cus}, {date}").ToList();
+                return orders;
             }
             
         }

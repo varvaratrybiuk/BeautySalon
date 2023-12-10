@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:BeautySalon"
         mc:Ignorable="d"
-        Title="MainWindow" Height="300" Width="470" HorizontalAlignment="Center" WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="CenterScreen">
+        Title="MainWindow" Height="370" Width="470" HorizontalAlignment="Center" WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="CenterScreen">
     <Window.Resources>
 
         <Style TargetType="Border">
@@ -43,7 +43,7 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <ComboBox x:Name="Menu" HorizontalAlignment="Right" VerticalAlignment="Center" Width="200"   Grid.Column="1" Margin="0,5,5, 0"/>
+                    <ComboBox x:Name="Menu" HorizontalAlignment="Right" VerticalAlignment="Center" Width="200"   Grid.Column="1" Margin="0,5,5, 0" SelectionChanged="Menu_SelectionChanged" />
                     <TextBlock x:Name="FullNameBlock" VerticalAlignment="Center" Grid.Column="0" Margin="5,5,0,0" />
                 </Grid>
             </StackPanel>
@@ -52,7 +52,7 @@
                     <ImageBrush ImageSource="/close.png"  Stretch="Fill"/>
                 </Button.Background>
             </Button>
-
+            <Frame x:Name="Orders" NavigationUIVisibility="Hidden" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"/>
         </Grid>
 
 
