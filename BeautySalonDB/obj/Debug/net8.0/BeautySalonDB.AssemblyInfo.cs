@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("BeautySalonDB")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2ae1c0f65e3706171b817a0d54aff0a7957ad90e")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
 [assembly: System.Reflection.AssemblyProductAttribute("BeautySalonDB")]
 [assembly: System.Reflection.AssemblyTitleAttribute("BeautySalonDB")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -1,5 +1,6 @@
 ﻿using BeautySalonDB;
 using BeautySalonDB.Models;
+using BeautySalonDB.Procedures;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,20 +23,22 @@ namespace BeautySalon
     /// </summary>
     public partial class SeeMyAllOrders : Page
     {
+        public static List<SeeMyOrders> seeMyOrders { get; set; } = new List<SeeMyOrders>();
         public SeeMyAllOrders()
         {
             InitializeComponent();
-            
 
+           
         }
 
         private void datechoose_SelectedDatesChanged(object sender, SelectionChangedEventArgs e)
         {
-            orders.ItemsSource = null;
+            
             DataAccess data = new();
             if(datechoose.SelectedDate.Value != null)
             {
-                orders.ItemsSource = data.SeemyOrders(User.id, datechoose.SelectedDate.Value);
+                 seeMyOrders = data.SeemyOrders(User.id, datechoose.SelectedDate.Value);
+                orders.ItemsSource = seeMyOrders;
             }
         }
     }

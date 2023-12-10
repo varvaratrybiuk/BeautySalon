@@ -5,8 +5,10 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:BeautySalon"
       mc:Ignorable="d" 
-      d:DesignHeight="300" d:DesignWidth="400" Background="White"
+      
+      d:DesignHeight="300" d:DesignWidth="500" Background="White"
       Title="SeeMyAllOrders">
+
     <Page.Resources>
         <Style TargetType="DataGrid">
             <Setter Property="Background" Value="LightBlue" />
@@ -20,7 +22,7 @@
             <Setter Property="RowHeight" Value="30" />
             <Setter Property="CanUserResizeColumns" Value="True" />
             <Setter Property="CanUserSortColumns" Value="True" />
-            
+            <Setter Property="Margin" Value="10"/>
         </Style>
     </Page.Resources>
     <Grid>
@@ -35,13 +37,14 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="20"/>
         </Grid.RowDefinitions>
-        <DataGrid x:Name="orders" Grid.Row="1" Grid.Column="2">
+        <DataGrid x:Name="orders" IsReadOnly="True" Grid.Row="1" Grid.Column="2" AutoGenerateColumns="False">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Назва" />
-                <DataGridTextColumn Header="Працівник" />
-                <DataGridTextColumn Header="Дата" />
+                <DataGridTextColumn Header="Назва" Binding="{Binding nameserv, Mode = TwoWay}" />
+                <DataGridTextColumn Header="Працівник" Binding="{Binding Worker, Mode = TwoWay}" />
+                <DataGridTextColumn Header="Дата" Binding="{Binding date, Mode = TwoWay}" />
             </DataGrid.Columns>
         </DataGrid>
+        <TextBlock  Grid.Row="1" Grid.Column ="1" HorizontalAlignment="Center" Text="Календар замовлень" FontWeight="Bold" FontSize="16"/>
         <Calendar x:Name="datechoose" Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Center" Grid.Column="1" SelectedDatesChanged="datechoose_SelectedDatesChanged"/>
     </Grid>
 </Page>
