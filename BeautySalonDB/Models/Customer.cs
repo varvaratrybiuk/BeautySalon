@@ -14,12 +14,12 @@ namespace BeautySalonDB.Models
         public string Cname { get; set; }
         public string lastname { get; set; }
         public string phone { get; set; }
-        public DateOnly birthday { get; set; } = new DateOnly();
+        public DateTime birthday { get; set; }
         public ICollection<Order> orders { get; set; } = new List<Order>();
 
         public Customer()
         {}
-        public Customer( string Cname, string lastname, string phone, DateOnly birthday)
+        public Customer( string Cname, string lastname, string phone, DateTime birthday)
         {
           
             this.Cname = Cname;

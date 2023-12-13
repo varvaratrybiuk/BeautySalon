@@ -20,6 +20,11 @@ namespace BeautySalonDB
             User.Name = name;
             User.Lastname = lastname;
         }
+        public static void UpdateName(string name, string lastname)
+        {
+            User.Name = name;
+            User.Lastname = lastname;
+        }
         public static string FullName
         {
             get { return User.Name + " " + User.Lastname; }

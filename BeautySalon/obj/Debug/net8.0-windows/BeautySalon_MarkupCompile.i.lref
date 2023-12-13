@@ -1,10 +1,13 @@
 ﻿
 
-FC:\Users\User\source\repos\BeautySalon\BeautySalon\CustomerWindow.xaml;;
-FC:\Users\User\source\repos\BeautySalon\BeautySalon\GreetingWindow.xaml;;
-FC:\Users\User\source\repos\BeautySalon\BeautySalon\LogPage.xaml;;
-FC:\Users\User\source\repos\BeautySalon\BeautySalon\MakeanOrder.xaml;;
-FC:\Users\User\source\repos\BeautySalon\BeautySalon\RegPage.xaml;;
-FC:\Users\User\source\repos\BeautySalon\BeautySalon\SeeMyAllOrders.xaml;;
-FC:\Users\User\source\repos\BeautySalon\BeautySalon\WorkerWindow.xaml;;
+FC:\Users\User\source\repos\BeautySalon\BeautySalon\Customer\ChangeInform.xaml;;
+FC:\Users\User\source\repos\BeautySalon\BeautySalon\Customer\CustomerWindow.xaml;;
+FC:\Users\User\source\repos\BeautySalon\BeautySalon\Customer\MakeanOrder.xaml;;
+FC:\Users\User\source\repos\BeautySalon\BeautySalon\Customer\SeeMyAllOrders.xaml;;
+FC:\Users\User\source\repos\BeautySalon\BeautySalon\Customer\Statistic.xaml;;
+FC:\Users\User\source\repos\BeautySalon\BeautySalon\Greeting\GreetingWindow.xaml;;
+FC:\Users\User\source\repos\BeautySalon\BeautySalon\Greeting\LogPage.xaml;;
+FC:\Users\User\source\repos\BeautySalon\BeautySalon\Greeting\RegPage.xaml;;
+FC:\Users\User\source\repos\BeautySalon\BeautySalon\Worker\SeeMyWork.xaml;;
+FC:\Users\User\source\repos\BeautySalon\BeautySalon\Worker\WorkerWindow.xaml;;
 

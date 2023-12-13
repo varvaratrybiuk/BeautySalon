@@ -24,6 +24,9 @@ namespace BeautySalonDB
 
         public DbSet<SelectLocation> selectLocations { get; set; }
         public DbSet<SeeMyOrders> seeMyOrders { get; set; }
+        public DbSet<CustomerStat> customerStat { get; set; }
+        public DbSet<ServiceStat> serviceStat { get; set; }
+        public DbSet<MyWork> myWork { get; set; }
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.UseSqlServer("Server=DESKTOP-M0R9TCP;Database=BeautySalon;Trusted_Connection=True;TrustServerCertificate=true;");
@@ -55,6 +58,9 @@ namespace BeautySalonDB
             modelBuilder.Entity<InitializateUserWorker>().HasNoKey();
             modelBuilder.Entity<SelectLocation>().HasNoKey();
             modelBuilder.Entity<SeeMyOrders>().HasNoKey();
+            modelBuilder.Entity<MyWork>().HasNoKey();
+            modelBuilder.Entity<CustomerStat>().HasNoKey();
+            modelBuilder.Entity<ServiceStat>().HasNoKey();
         }
 
     }

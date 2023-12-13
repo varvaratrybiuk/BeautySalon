@@ -7,45 +7,63 @@
     </ApplicationDefinition>
   </ItemGroup>
   <ItemGroup>
-    <Compile Update="GreetingWindow.xaml.cs">
+    <Compile Update="Customer\ChangeInform.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Update="LogPage.xaml.cs">
+    <Compile Update="Customer\Statistic.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Update="MakeanOrder.xaml.cs">
+    <Compile Update="Greeting\GreetingWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Update="RegPage.xaml.cs">
+    <Compile Update="Greeting\LogPage.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Update="SeeMyAllOrders.xaml.cs">
+    <Compile Update="Customer\MakeanOrder.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Update="WorkerWindow.xaml.cs">
+    <Compile Update="Greeting\RegPage.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Customer\SeeMyAllOrders.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Worker\SeeMyWork.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Worker\WorkerWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
   </ItemGroup>
   <ItemGroup>
-    <Page Update="LogPage.xaml">
+    <Page Update="Customer\ChangeInform.xaml">
       <SubType>Designer</SubType>
     </Page>
-    <Page Update="CustomerWindow.xaml">
+    <Page Update="Customer\Statistic.xaml">
       <SubType>Designer</SubType>
     </Page>
-    <Page Update="GreetingWindow.xaml">
+    <Page Update="Greeting\LogPage.xaml">
       <SubType>Designer</SubType>
     </Page>
-    <Page Update="MakeanOrder.xaml">
+    <Page Update="Customer\CustomerWindow.xaml">
       <SubType>Designer</SubType>
     </Page>
-    <Page Update="RegPage.xaml">
+    <Page Update="Greeting\GreetingWindow.xaml">
       <SubType>Designer</SubType>
     </Page>
-    <Page Update="SeeMyAllOrders.xaml">
+    <Page Update="Customer\MakeanOrder.xaml">
       <SubType>Designer</SubType>
     </Page>
-    <Page Update="WorkerWindow.xaml">
+    <Page Update="Greeting\RegPage.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Customer\SeeMyAllOrders.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Worker\SeeMyWork.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Worker\WorkerWindow.xaml">
       <SubType>Designer</SubType>
     </Page>
   </ItemGroup>
