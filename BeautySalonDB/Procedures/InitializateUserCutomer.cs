@@ -11,6 +11,7 @@ namespace BeautySalonDB.Procedures
         public int id_cus { get; set; }
         public string Cname { get; set; }
         public string lastname { get; set; }
+        public DateTime birthday { get; set; }
 
     }
 }

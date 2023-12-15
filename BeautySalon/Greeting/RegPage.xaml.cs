@@ -42,7 +42,7 @@ namespace BeautySalon
                     if (!data.ContainsCustomersReg(firstname.Text, lastname.Text, phonenumber.Text))
                     {
                         if (data.InsertCustomerData(firstname.Text, lastname.Text, phonenumber.Text, bdate))
-                            MessageBox.Show("Тепер ви можете зайти у свій кабінет!", WindowTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+                            MessageBox.Show("Створення клієнта вдалося!", WindowTitle, MessageBoxButton.OK, MessageBoxImage.Information);
                         else
                             MessageBox.Show("Номер телефону не задовільняє форму (000)-000-00-00", WindowTitle, MessageBoxButton.OK, MessageBoxImage.Error);
                     }

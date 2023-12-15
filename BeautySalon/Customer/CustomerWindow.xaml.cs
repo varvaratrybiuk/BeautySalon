@@ -47,12 +47,12 @@ namespace BeautySalon
             {
                 Orders.Content = new SeeMyAllOrders();
             }
-            else if( Menu.SelectedIndex == 2)
+            else if(Menu.SelectedIndex == 2)
             {
                 Orders.Content= new ChangeInform();
             }
             else{
-                Orders.Content = new Statistic();
+                Orders.Content = new StatisticC();
             }
         }
 

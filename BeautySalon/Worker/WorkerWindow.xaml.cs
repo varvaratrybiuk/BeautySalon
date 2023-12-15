@@ -16,6 +16,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
+
 namespace BeautySalon
 {
     /// <summary>
@@ -27,7 +28,7 @@ namespace BeautySalon
         {
             InitializeComponent();
             FullNameBlock.Text = User.FullName;
-            Menu.ItemsSource = new List<string> { "Переглянути роботу" };
+            Menu.ItemsSource = new List<string> { "Переглянути роботи", "Додати замолення", "Статистика" };
             Menu.SelectedIndex = 0;
         }
 
@@ -43,10 +44,13 @@ namespace BeautySalon
                 Orders.Content = new SeeMyWork();
 
             }
-            
-            else
+            else if(Menu.SelectedIndex == 1)
             {
-                Orders.Content = new ChangeInform();
+                Orders.Content = new AddOrder();
+            }
+            else if(Menu.SelectedIndex == 2) 
+            {
+                Orders.Content = new StatisticW();
             }
         }
     }

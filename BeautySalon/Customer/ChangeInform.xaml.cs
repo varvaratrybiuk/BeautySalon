@@ -35,7 +35,7 @@ namespace BeautySalon.Customer
                 DataAccess data = new DataAccess();
                 if(data.UpdateCustomerData(name.Text, lastname.Text, phonenumber.Text, birthday.SelectedDate.Value, User.id))
                 {
-                    User.UpdateName(name.Text, lastname.Text);
+                    User.UpdateName(name.Text, lastname.Text, birthday.SelectedDate.Value);
                     MessageBox.Show("Зміни успішно додано!", WindowTitle, MessageBoxButton.OK, MessageBoxImage.Information);
                     MainWindow window = (MainWindow)Window.GetWindow(this);
                     window.FullNameBlock.Text = User.FullName;

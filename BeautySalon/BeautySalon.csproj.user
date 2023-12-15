@@ -10,7 +10,7 @@
     <Compile Update="Customer\ChangeInform.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Update="Customer\Statistic.xaml.cs">
+    <Compile Update="Customer\StatisticC.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
     <Compile Update="Greeting\GreetingWindow.xaml.cs">
@@ -28,7 +28,13 @@
     <Compile Update="Customer\SeeMyAllOrders.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="Worker\AddOrder.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="Worker\SeeMyWork.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Worker\StatisticW.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
     <Compile Update="Worker\WorkerWindow.xaml.cs">
@@ -39,7 +45,7 @@
     <Page Update="Customer\ChangeInform.xaml">
       <SubType>Designer</SubType>
     </Page>
-    <Page Update="Customer\Statistic.xaml">
+    <Page Update="Customer\StatisticC.xaml">
       <SubType>Designer</SubType>
     </Page>
     <Page Update="Greeting\LogPage.xaml">
@@ -60,7 +66,13 @@
     <Page Update="Customer\SeeMyAllOrders.xaml">
       <SubType>Designer</SubType>
     </Page>
+    <Page Update="Worker\AddOrder.xaml">
+      <SubType>Designer</SubType>
+    </Page>
     <Page Update="Worker\SeeMyWork.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Worker\StatisticW.xaml">
       <SubType>Designer</SubType>
     </Page>
     <Page Update="Worker\WorkerWindow.xaml">

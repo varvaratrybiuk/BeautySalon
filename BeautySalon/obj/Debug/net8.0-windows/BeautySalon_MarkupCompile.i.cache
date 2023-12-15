@@ -10,11 +10,11 @@ none
 false
 TRACE;DEBUG;NET;NET8_0;NETCOREAPP
 C:\Users\User\source\repos\BeautySalon\BeautySalon\App.xaml
-10-186378244
+121429035091
 
-15-1700083416
+17905391361
 227300908840
-Customer\ChangeInform.xaml;Customer\CustomerWindow.xaml;Customer\MakeanOrder.xaml;Customer\SeeMyAllOrders.xaml;Customer\Statistic.xaml;Greeting\GreetingWindow.xaml;Greeting\LogPage.xaml;Greeting\RegPage.xaml;Worker\SeeMyWork.xaml;Worker\WorkerWindow.xaml;
+Customer\ChangeInform.xaml;Customer\CustomerWindow.xaml;Customer\MakeanOrder.xaml;Customer\SeeMyAllOrders.xaml;Customer\StatisticC.xaml;Greeting\GreetingWindow.xaml;Greeting\LogPage.xaml;Greeting\RegPage.xaml;Worker\AddOrder.xaml;Worker\SeeMyWork.xaml;Worker\StatisticW.xaml;Worker\WorkerWindow.xaml;
 
 True
 

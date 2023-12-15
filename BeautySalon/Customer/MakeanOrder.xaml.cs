@@ -1,4 +1,6 @@
 ﻿using BeautySalonDB;
+using BeautySalonDB.Models;
+using BeautySalonDB.Select;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,19 +25,22 @@ namespace BeautySalon
     public partial class MakeanOrder : Page
     {
         private DataAccess data = new DataAccess();
-        
+        List<SelectService> services;
+        List<SalonWorkSelect> works;
         public MakeanOrder()
         {
             InitializeComponent();
             CityCombo.ItemsSource = data.City().Select(s => s.Salonstreet).ToList();
             CityCombo.SelectedIndex = 0;
-            
+            services = data.SelectServ();
+            ServiceCombo.ItemsSource = services.Select(n => n.nameserv).ToList();
         }
 
         private void CityCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             var city_id = data.City().Select(i => i.id_salon).ToList();
-            WorkerCombo.ItemsSource = data.SalonWorkers(city_id[CityCombo.SelectedIndex]);
+            works = data.SalonWorkers(city_id[CityCombo.SelectedIndex]);
+            WorkerCombo.ItemsSource = works.Select(f => f.FullName).ToList();
         }
 
         private void Submit_Click(object sender, RoutedEventArgs e)
@@ -47,7 +52,13 @@ namespace BeautySalon
                 if (proceduradate.SelectedDate.HasValue)
                 {
                     date = proceduradate.SelectedDate.Value.Date + time.TimeOfDay;
-                    
+                    int dis = 0;
+                    if(proceduradate.SelectedDate.Value.Date == User.birthday)
+                    {
+                        dis = 5;
+                    }
+                    string mes = data.MakeanOrder(User.id, date, dis, services[ServiceCombo.SelectedIndex].id_serv, works[WorkerCombo.SelectedIndex].id_work);
+                    MessageBox.Show(mes + $" Ціна: {services[ServiceCombo.SelectedIndex].price}", WindowTitle, MessageBoxButton.OK);
                 }
                 else
                 {
@@ -58,6 +69,11 @@ namespace BeautySalon
             {
                 MessageBox.Show("Час неправильного формату. Формат HH:MM", WindowTitle, MessageBoxButton.OK);
             }
+        }
+
+        private void ServiceCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+
         }
     }
 }

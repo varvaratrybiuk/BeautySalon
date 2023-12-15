@@ -37,6 +37,13 @@ namespace BeautySalon.Worker
                 orders.ItemsSource = works;
             }
         }
+
+        private void All_Click(object sender, RoutedEventArgs e)
+        {
+            DataAccess data = new();
+                works = data.SeeMyAllWork(User.id);
+                orders.ItemsSource = works;
+        }
     }
 }
 

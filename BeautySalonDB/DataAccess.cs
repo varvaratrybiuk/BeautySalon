@@ -107,7 +107,7 @@ namespace BeautySalonDB
             {
                 using (ApplicationConfig db = new())
                 {
-                    var newWorker = db.SalonWorkers.FromSql($"SELECT * FROM SalonWorkers WHERE wname = {name} AND  wlastname = {lastname} AND  wphone = {phone}").ToList();
+                    var newWorker = db.SalonWorkers.FromSql($"SELECT * FROM SalonWorkers WHERE wname = {name} OR  wlastname = {lastname} OR  wphone = {phone}").ToList();
                     if (newWorker.Any())
                     {
                         currentUserid = newWorker.FirstOrDefault().id_work;
@@ -128,14 +128,14 @@ namespace BeautySalonDB
                 {
                     var user = db.initializateUserCutomers.FromSql($"EXEC dbo.InitializateUser {id}, {currentUserid}").ToList();
                     if (user.Any())
-                        User.Initialization(user[0].Cname, user[0].lastname, user[0].id_cus);
+                        User.Initialization(user[0].Cname, user[0].lastname, user[0].id_cus, user[0].birthday);
 
                 }
                 else
                 {
                     var user = db.initializateUserWorkers.FromSql($"EXEC dbo.InitializateUser {id}, {currentUserid}").ToList();
                     if (user.Any())
-                        User.Initialization(user[0].wname, user[0].wlastname, user[0].id_work);
+                        User.Initialization(user[0].wname, user[0].wlastname, user[0].id_work, user[0].birthday);
 
                 }
 
@@ -151,33 +151,42 @@ namespace BeautySalonDB
             }
 
         }
-        public List<string> SalonWorkers(int id_salon)
+        public List<SalonWorkSelect> SalonWorkers(int id_salon)
         {
             using (ApplicationConfig db = new())
             {
-                return db.Database.SqlQuery<string>($"SELECT CONCAT(wname, ' ', wlastname, ', ', position) FROM SalonWorkers WHERE id_salon = {id_salon}").ToList();
+                var Work = db.salonWorkSelects.FromSql($"SELECT CONCAT(wname, ' ', wlastname, ', ', position) AS FullName, id_work FROM SalonWorkers WHERE id_salon = {id_salon}").ToList();
+                return Work;
             }
         }
-        public List<string> SelectServ()
+        public List<SelectService> SelectServ()
         {
             using (ApplicationConfig db = new())
             {
-                return db.Database.SqlQuery<string>($"SELECT nameserv FROM Services").ToList();
+                var serv =  db.selectServices.FromSql($"SELECT id_serv, price, nameserv FROM Services").ToList();
+                return serv;
             }
         }
-        public string MakeanOrder(int id_cus, DateTime date, int discount, int id_service)
+        public string MakeanOrder(int id_cus, DateTime date, int discount, int id_service, int id_worker)
         {
             var message = new SqlParameter
             {
                 ParameterName = "message",
                 SqlDbType = SqlDbType.NVarChar,
+                Size = 150,
                 Direction = ParameterDirection.Output,
+            };
+            var SQLdate = new SqlParameter
+            {
+                ParameterName = "date",
+                SqlDbType = SqlDbType.DateTime,
+                Value = date,
             };
             using (ApplicationConfig db = new())
             {
-                db.Database.SqlQuery<string>($"ECEX dbo.MakeanOrder {id_cus}, {date}, {discount}, {id_service}, {message}");
+                db.Database.ExecuteSqlRaw($"EXEC dbo.MakeanOrder {id_cus}, @date , {discount}, {id_service}, {id_worker}, @message OUTPUT", SQLdate, message);
             }
-            return message.ToString();
+            return message.Value.ToString();
         }
         public List<SeeMyOrders> SeemyOrders(int id_cus, DateTime date)
         {
@@ -225,6 +234,14 @@ namespace BeautySalonDB
                 return worker;
             }
         }
+        public List<MyWork> SeeMyAllWork(int id_work)
+        {
+            using (ApplicationConfig db = new())
+            {
+                var worker = db.myWork.FromSql($"EXEC SeelAllWork {id_work}").ToList();
+                return worker;
+            }
+        }
         public List<CustomerStat> CustomerStats(int id_cus, ref decimal sprice)
         {
             var spr = new SqlParameter
@@ -243,7 +260,7 @@ namespace BeautySalonDB
                 return info;
             }
         }
-        public List<ServiceStat> ServStats(int id_cus, ref decimal sprice, string name)
+        public List<CustomerStat> ServStats(int id_cus, ref decimal sprice, string name)
         {
             var spr = new SqlParameter
             {
@@ -253,7 +270,7 @@ namespace BeautySalonDB
             };
             using (ApplicationConfig db = new())
             {
-                var info = db.serviceStat.FromSql($"EXEC ServStat {id_cus}, {name} ,{spr} OUTPUT").ToList();
+                var info = db.customerStat.FromSql($"EXEC ServStat {id_cus}, {name} ,{spr} OUTPUT").ToList();
                 if (spr.Value != DBNull.Value)
                 {
                     sprice = (decimal)spr.Value;
@@ -261,6 +278,53 @@ namespace BeautySalonDB
                 else
                 { sprice = 0; }
                 return info;
+            }
+        }
+        public List<WorkStat> WorkerStats(int id_worker, ref decimal sprice)
+        {
+            var spr = new SqlParameter
+            {
+                ParameterName = "sum",
+                SqlDbType = SqlDbType.Decimal,
+                Direction = ParameterDirection.Output,
+            };
+            using (ApplicationConfig db = new())
+            {
+                var info = db.workStat.FromSql($"EXEC WorkStat {id_worker}, {spr} OUTPUT").ToList();
+                if (spr != null)
+                {
+                    sprice = (decimal)spr.Value;
+                }
+                return info;
+            }
+        }
+        public List<WorkStat> WorkerServStats(int id_worker, ref decimal sprice, string name)
+        {
+            var spr = new SqlParameter
+            {
+                ParameterName = "sum",
+                SqlDbType = SqlDbType.Decimal,
+                Direction = ParameterDirection.Output,
+            };
+            using (ApplicationConfig db = new())
+            {
+                var info = db.workStat.FromSql($"EXEC WorkStatService {id_worker}, {name} ,{spr} OUTPUT").ToList();
+                if (spr.Value != DBNull.Value)
+                {
+                    sprice = (decimal)spr.Value;
+                }
+                else
+                { sprice = 0; }
+                return info;
+            }
+        }
+        public SelectCustomer ReturnCusIdBirth(string name, string lastname, string phone)
+        {
+
+            using (ApplicationConfig db = new())
+            {
+                var queryable = db.selectCustomer.FromSql($"SELECT id_cus, birthday FROM Customers WHERE Cname = {name} OR  lastname = {lastname} OR  phone = {phone}").ToList();
+                return queryable.FirstOrDefault();
             }
         }
     }

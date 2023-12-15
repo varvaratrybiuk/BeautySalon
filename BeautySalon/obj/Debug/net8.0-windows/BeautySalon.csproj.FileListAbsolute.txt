@@ -74,5 +74,9 @@ C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Gree
 C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Worker\WorkerWindow.baml
 C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Worker\SeeMyWork.g.cs
 C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Worker\SeeMyWork.baml
-C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Customer\Statistic.g.cs
-C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Customer\Statistic.baml
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Worker\StatisticW.g.cs
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Customer\StatisticC.g.cs
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Worker\StatisticW.baml
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Customer\StatisticC.baml
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Worker\AddOrder.g.cs
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Worker\AddOrder.baml
