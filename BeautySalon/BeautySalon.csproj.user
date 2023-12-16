@@ -28,6 +28,21 @@
     <Compile Update="Customer\SeeMyAllOrders.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="Manager\AddWorker.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Manager\CityandCusStatistic.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Manager\DeleteWorker.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Manager\ManagerWindow.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Manager\UpdateWorker.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="Worker\AddOrder.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -64,6 +79,21 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Update="Customer\SeeMyAllOrders.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Manager\AddWorker.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Manager\CityandCusStatistic.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Manager\DeleteWorker.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Manager\ManagerWindow.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Manager\UpdateWorker.xaml">
       <SubType>Designer</SubType>
     </Page>
     <Page Update="Worker\AddOrder.xaml">

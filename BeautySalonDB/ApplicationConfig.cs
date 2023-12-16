@@ -31,6 +31,8 @@ namespace BeautySalonDB
         public DbSet<SelectService> selectServices { get; set; }
         public DbSet<SalonWorkSelect> salonWorkSelects { get; set; }
         public DbSet<SelectCustomer> selectCustomer { get; set; }
+        public DbSet<GetAveragePrice> getAveragePriceByWorkers { get; set; }
+        public DbSet<SelectCustomerName> selectCustomerNames { get; set; }
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.UseSqlServer("Server=DESKTOP-M0R9TCP;Database=BeautySalon;Trusted_Connection=True;TrustServerCertificate=true;");
@@ -68,6 +70,8 @@ namespace BeautySalonDB
             modelBuilder.Entity<SalonWorkSelect>().HasNoKey();
             modelBuilder.Entity<WorkStat>().HasNoKey();
             modelBuilder.Entity<SelectCustomer>().HasNoKey();    
+            modelBuilder.Entity<GetAveragePrice>().HasNoKey();
+            modelBuilder.Entity<SelectCustomerName>().HasNoKey();
             
         }
 

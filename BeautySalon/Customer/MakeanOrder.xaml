@@ -48,7 +48,7 @@
             <ComboBox x:Name="WorkerCombo" Grid.Row="2"  Height ="20" Grid.Column="1" />
             <TextBlock Grid.Row="3"   Grid.Column="1" Text="Процедура:"/>
             <ComboBox x:Name="ServiceCombo" Grid.Row="3"  Height ="20" Grid.Column="1"/>
-            <Calendar x:Name="proceduradate" Grid.Row="1" HorizontalAlignment="Right" Grid.RowSpan="3" Grid.Column="3" Margin="5"/>
+            <Calendar x:Name="proceduradate" Grid.Row="1" HorizontalAlignment="Right" Grid.RowSpan="3" Grid.Column="3" Margin="5" Loaded="proceduradate_Loaded"/>
             <TextBlock Grid.Row="4"  Grid.Column="2" Text="Час:" Margin="5"/>
             <TextBox x:Name="timebox" Grid.Row="4" Grid.Column="3" Width="180" HorizontalAlignment="Right" Margin="5"/>
             <Button x:Name="Submit" Content="Зробити замовлення" Grid.Column="1" Grid.Row="5" Grid.ColumnSpan="3" Height="30"  Width="150" Click="Submit_Click"/>

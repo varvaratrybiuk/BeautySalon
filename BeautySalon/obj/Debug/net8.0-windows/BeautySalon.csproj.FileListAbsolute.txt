@@ -80,3 +80,13 @@ C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Work
 C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Customer\StatisticC.baml
 C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Worker\AddOrder.g.cs
 C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Worker\AddOrder.baml
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Manager\AddWorker.g.cs
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Manager\CityandCusStatistic.g.cs
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Manager\DeleteWorker.g.cs
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Manager\UpdateWorker.g.cs
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Manager\AddWorker.baml
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Manager\CityandCusStatistic.baml
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Manager\DeleteWorker.baml
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Manager\UpdateWorker.baml
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Manager\ManagerWindow.g.cs
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Manager\ManagerWindow.baml

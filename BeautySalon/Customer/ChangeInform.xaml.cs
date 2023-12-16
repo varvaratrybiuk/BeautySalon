@@ -25,12 +25,13 @@ namespace BeautySalon.Customer
         {
             InitializeComponent();
             DataAccess data = new DataAccess();
+           
             this.DataContext = data.SelectCustomer(User.id);
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
-            if(name.Text != "" && lastname.Text != "" && phonenumber.Text != "" && birthday.SelectedDate.Value != null)
+            if(name.Text != "" && lastname.Text != "" && phonenumber.Text != "" && birthday.SelectedDate.HasValue)
             {
                 DataAccess data = new DataAccess();
                 if(data.UpdateCustomerData(name.Text, lastname.Text, phonenumber.Text, birthday.SelectedDate.Value, User.id))

@@ -12,7 +12,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualBasic;
 using System.Text.RegularExpressions;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+
 
 
 namespace BeautySalonDB
@@ -29,6 +29,22 @@ namespace BeautySalonDB
                 {
                     Customer newCustomer = new Customer(name, lastname, phone, date);
                     db.Customers.Add(newCustomer);
+                    db.SaveChanges();
+                    return true;
+                }
+            }
+            else
+                return false;
+        }
+        public bool InsertWorkerData(string name, string lastname, string phone, DateTime date, string position, int id_salon)
+        {
+
+            if (CheckNumber(phone))
+            {
+                using (ApplicationConfig db = new ApplicationConfig())
+                {
+                    SalonWorker salonWorker = new SalonWorker(name, lastname, phone, position, date, id_salon);
+                    db.SalonWorkers.Add(salonWorker);
                     db.SaveChanges();
                     return true;
                 }
@@ -291,7 +307,7 @@ namespace BeautySalonDB
             using (ApplicationConfig db = new())
             {
                 var info = db.workStat.FromSql($"EXEC WorkStat {id_worker}, {spr} OUTPUT").ToList();
-                if (spr != null)
+                if (spr.Value != DBNull.Value)
                 {
                     sprice = (decimal)spr.Value;
                 }
@@ -325,6 +341,77 @@ namespace BeautySalonDB
             {
                 var queryable = db.selectCustomer.FromSql($"SELECT id_cus, birthday FROM Customers WHERE Cname = {name} OR  lastname = {lastname} OR  phone = {phone}").ToList();
                 return queryable.FirstOrDefault();
+            }
+        }
+        public bool UpdateWorkerData(string name, string lastname, string phone, DateTime birthday, int id_work)
+        {
+            if (CheckNumber(phone))
+            {
+                using (ApplicationConfig db = new())
+                {
+                    db.Database.ExecuteSql($"UPDATE SalonWorkers SET wname = {name}, wlastname = {lastname}, wphone = {phone} ,birthday = {birthday} WHERE id_cus = {id_work}");
+                }
+                return true;
+            }
+            return false;
+        }
+        public List<SalonWorker> SelectWorker(int index)
+        {
+            using (ApplicationConfig db = new())
+            {
+                var worker = db.SalonWorkers.FromSql($"SELECT * FROM SalonWorkers WHERE id_cus = {index}").ToList();
+                return worker;
+            }
+
+        }
+        public List<SalonWorkSelect> SelectAllWorker()
+        {
+            using (ApplicationConfig db = new())
+            {
+                var workers = db.salonWorkSelects.FromSql($"SELECT CONCAT(wname, ' ', wlastname, ', ', position) AS FullName, id_work FROM SalonWorkers").ToList();
+                return workers;
+            }
+
+        }
+        public List<GetAveragePrice> GetAveragePriceByWorker(int id_work)
+        {
+            using (ApplicationConfig db = new())
+            {
+                var inform = db.getAveragePriceByWorkers.FromSql($"EXEC GetAveragePriceByWorker {id_work}").ToList();
+                return inform;
+            }
+        }
+        public void DeleteWorker(int id_work)
+        {
+            using (ApplicationConfig db = new())
+            {
+                db.Database.ExecuteSql($"DELETE FROM SalonWorkers WHERE id_work = {id_work}");
+                
+            }
+        }
+        public List<SelectCustomerName> SelectCustomerNames()
+        {
+
+            using (ApplicationConfig db = new())
+            {
+                var customers = db.selectCustomerNames.FromSql($"SELECT CONCAT(Customers.Cname, ' ', Customers.lastname) AS FullName, id_cus FROM Customers").ToList();
+                return customers;
+            }
+        }
+        public List<GetAveragePrice> GetAveragePriceByCustomer(int id_cus)
+        {
+            using (ApplicationConfig db = new())
+            {
+                var inform = db.getAveragePriceByWorkers.FromSql($"EXEC GetAveragePriceByCustomer {id_cus}").ToList();
+                return inform;
+            }
+        }
+        public List<GetAveragePrice> GetAveragePriceByCity(int id_salon)
+        {
+            using (ApplicationConfig db = new())
+            {
+                var inform = db.getAveragePriceByWorkers.FromSql($"EXEC GetAveragePriceByCity {id_salon}").ToList();
+                return inform;
             }
         }
     }

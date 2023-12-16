@@ -80,5 +80,14 @@ namespace BeautySalon.Worker
             }
             
         }
+
+        private void proceduradate_Loaded(object sender, RoutedEventArgs e)
+        {
+            Calendar calendar = sender as Calendar;
+            if (calendar != null)
+            {
+                calendar.DisplayDateStart = DateTime.Today.AddDays(1);
+            }
+        }
     }
 }
