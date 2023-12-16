@@ -34,31 +34,35 @@ namespace BeautySalon.Manager
         private void category_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             DataAccess dataAccess = new DataAccess();
-            if(category.SelectedIndex == 0)
+           
+            if (category.SelectedIndex == 0)
             {
                 city = dataAccess.City();
                 cityorcustomer.ItemsSource = city.Select(c => c.Salonstreet);
+      
             }
             else
             {
                 name = dataAccess.SelectCustomerNames();
                 cityorcustomer.ItemsSource = name.Select(n => n.FullName);
             }
+           
         }
 
         private void cityorcustomer_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             DataAccess dataAccess = new DataAccess();
-            if (category.SelectedIndex == 0)
+         
+            if (category.SelectedIndex == 0 )
             {
-                if (city != null)
+                if (city != null && cityorcustomer.SelectedIndex != -1)
                 {
                     info.ItemsSource = dataAccess.GetAveragePriceByCity(city[cityorcustomer.SelectedIndex].id_salon);
                 }
             }
             else
             {
-                if(name != null)
+                if(name != null && cityorcustomer.SelectedIndex != -1)
                 {
                     info.ItemsSource = dataAccess.GetAveragePriceByCustomer(name[cityorcustomer.SelectedIndex].id_cus);
                 }

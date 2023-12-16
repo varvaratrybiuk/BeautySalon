@@ -39,14 +39,14 @@ namespace BeautySalon.Manager
                 !string.IsNullOrEmpty(lastname.Text) &&
                 !string.IsNullOrEmpty(phonenumber.Text) &&
                 !string.IsNullOrEmpty(position.Text) &&
-                !birth.SelectedDate.HasValue)
+                birth.SelectedDate.HasValue)
             {
                     if (!data.ContainsWorkersReg(name.Text, lastname.Text, phonenumber.Text))
                     {
-                    if (data.InsertWorkerData(name.Text, lastname.Text, phonenumber.Text, birth.SelectedDate.Value, position.Text, locations[city.SelectedIndex].id_salon))
-                            MessageBox.Show("Створення клієнта вдалося!", WindowTitle, MessageBoxButton.OK, MessageBoxImage.Information);
-                        else
-                            MessageBox.Show("Номер телефону не задовільняє форму (000)-000-00-00", WindowTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                        if (data.InsertWorkerData(name.Text, lastname.Text, phonenumber.Text, birth.SelectedDate.Value, position.Text, locations[city.SelectedIndex].id_salon))
+                                MessageBox.Show("Створення клієнта вдалося!", WindowTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+                            else
+                                MessageBox.Show("Номер телефону не задовільняє форму (000)-000-00-00", WindowTitle, MessageBoxButton.OK, MessageBoxImage.Error);
                     }
                     else
                     {

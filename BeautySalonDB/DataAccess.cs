@@ -81,6 +81,7 @@ namespace BeautySalonDB
             }
             else { return false; }
         }
+
         public bool ContainsCustomersLog(string name, string lastname, string phone)
         {
             if (CheckNumber(phone))
@@ -106,6 +107,24 @@ namespace BeautySalonDB
                 using (ApplicationConfig db = new())
                 {
                     var newWorker = db.SalonWorkers.FromSql($"SELECT * FROM SalonWorkers WHERE wname = {name} AND wlastname = {lastname} AND  wphone = {phone}").ToList();
+                    if (newWorker.Any())
+                    {
+                        currentUserid = newWorker.FirstOrDefault().id_work;
+                        return true;
+                    }
+                    else
+                        return false;
+                }
+            }
+            else { return false; }
+        }
+        public bool IsItManager(string name, string lastname, string phone)
+        {
+            if (CheckNumber(phone))
+            {
+                using (ApplicationConfig db = new())
+                {
+                    var newWorker = db.SalonWorkers.FromSql($"SELECT * FROM SalonWorkers WHERE wname = {name} AND wlastname = {lastname} AND  wphone = {phone} AND position LIKE 'Директор'").ToList();
                     if (newWorker.Any())
                     {
                         currentUserid = newWorker.FirstOrDefault().id_work;
@@ -349,7 +368,7 @@ namespace BeautySalonDB
             {
                 using (ApplicationConfig db = new())
                 {
-                    db.Database.ExecuteSql($"UPDATE SalonWorkers SET wname = {name}, wlastname = {lastname}, wphone = {phone} ,birthday = {birthday} WHERE id_cus = {id_work}");
+                    db.Database.ExecuteSql($"UPDATE SalonWorkers SET wname = {name}, wlastname = {lastname}, wphone = {phone} ,birthday = {birthday} WHERE id_work = {id_work}");
                 }
                 return true;
             }
@@ -359,7 +378,7 @@ namespace BeautySalonDB
         {
             using (ApplicationConfig db = new())
             {
-                var worker = db.SalonWorkers.FromSql($"SELECT * FROM SalonWorkers WHERE id_cus = {index}").ToList();
+                var worker = db.SalonWorkers.FromSql($"SELECT * FROM SalonWorkers WHERE id_work = {index}").ToList();
                 return worker;
             }
 

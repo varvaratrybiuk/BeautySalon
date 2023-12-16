@@ -35,13 +35,11 @@ namespace BeautySalon
             if (!string.IsNullOrEmpty(firstname.Text) &&
                 !string.IsNullOrEmpty(lastname.Text) &&
                 !string.IsNullOrEmpty(phonenumber.Text) &&
-                !string.IsNullOrEmpty(birthday.Text))
-            {
-                if (DateTime.TryParse(birthday.Text, out bdate))
-                {
+                birthday.SelectedDate.HasValue)
+            {   
                     if (!data.ContainsCustomersReg(firstname.Text, lastname.Text, phonenumber.Text))
                     {
-                        if (data.InsertCustomerData(firstname.Text, lastname.Text, phonenumber.Text, bdate))
+                        if (data.InsertCustomerData(firstname.Text, lastname.Text, phonenumber.Text, birthday.SelectedDate.Value.Date))
                             MessageBox.Show("Створення клієнта вдалося!", WindowTitle, MessageBoxButton.OK, MessageBoxImage.Information);
                         else
                             MessageBox.Show("Номер телефону не задовільняє форму (000)-000-00-00", WindowTitle, MessageBoxButton.OK, MessageBoxImage.Error);
@@ -50,12 +48,6 @@ namespace BeautySalon
                     {
                         MessageBox.Show("Ваш обліковий запис вже існує", WindowTitle, MessageBoxButton.OK, MessageBoxImage.Error);
                     }
-                }
-                else
-                {
-                    MessageBox.Show("Некоректно встановлено дату народження", WindowTitle, MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-
             }
             else
             {

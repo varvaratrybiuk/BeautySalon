@@ -1,4 +1,5 @@
-﻿using BeautySalonDB;
+﻿using BeautySalon.Manager;
+using BeautySalonDB;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -36,9 +37,19 @@ namespace BeautySalon
                 if (worker.IsChecked.HasValue && worker.IsChecked.Value && data.ContainsWorkersLog(firstname.Text, lastname.Text, phonenumber.Text))
                 {
                     data.InitializationUser(0);
-                    WorkerWindow window = new WorkerWindow();
+                   
+                    if (data.IsItManager(firstname.Text, lastname.Text, phonenumber.Text))
+                    {
+                        ManagerWindow window = new ManagerWindow();
+                        window.Show();
+                    }
+                    else
+                    {
+                        WorkerWindow window = new WorkerWindow();
+                        window.Show();
+                    }
                     Application.Current.Windows[0].Close();
-                    window.Show();
+
                 }
                 else if (!(worker.IsChecked.HasValue && worker.IsChecked.Value) && data.ContainsCustomersLog(firstname.Text, lastname.Text, phonenumber.Text))
                 {

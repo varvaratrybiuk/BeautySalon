@@ -37,7 +37,8 @@ namespace BeautySalon.Manager
         private void worker_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             DataAccess data = new DataAccess();
-            info.ItemsSource = data.GetAveragePriceByWorker(sworker[worker.SelectedIndex].id_work);
+            if(worker.SelectedIndex != -1)
+                info.ItemsSource = data.GetAveragePriceByWorker(sworker[worker.SelectedIndex].id_work);
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)
@@ -47,6 +48,8 @@ namespace BeautySalon.Manager
             if (result == MessageBoxResult.Yes)
             {
                 data.DeleteWorker(sworker[worker.SelectedIndex].id_work);
+                sworker = data.SelectAllWorker();
+                worker.ItemsSource = sworker.Select(ln => ln.FullName);
             }
             
         }

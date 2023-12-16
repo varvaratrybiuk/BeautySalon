@@ -16,5 +16,5 @@ C:\Users\User\source\repos\BeautySalon\BeautySalon\App.xaml
 227300908840
 Customer\ChangeInform.xaml;Customer\CustomerWindow.xaml;Customer\MakeanOrder.xaml;Customer\SeeMyAllOrders.xaml;Customer\StatisticC.xaml;Greeting\GreetingWindow.xaml;Greeting\LogPage.xaml;Greeting\RegPage.xaml;Manager\AddWorker.xaml;Manager\CityandCusStatistic.xaml;Manager\DeleteWorker.xaml;Manager\ManagerWindow.xaml;Manager\UpdateWorker.xaml;Worker\AddOrder.xaml;Worker\SeeMyWork.xaml;Worker\StatisticW.xaml;Worker\WorkerWindow.xaml;
 
-False
+True
 

@@ -42,6 +42,8 @@ namespace BeautySalon.Manager
                 if (data.UpdateWorkerData(name.Text, lastname.Text, phonenumber.Text, birthday.SelectedDate.Value, workers[sworker.SelectedIndex].id_work))
                 {
                     MessageBox.Show("Зміни успішно додано!", WindowTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+                    workers = data.SelectAllWorker();
+                    sworker.ItemsSource = workers.Select(ln => ln.FullName);
                 }
                 else
                     MessageBox.Show("Номер телефону не задовільняє форму (000)-000-00-00", WindowTitle, MessageBoxButton.OK, MessageBoxImage.Error);
@@ -55,7 +57,8 @@ namespace BeautySalon.Manager
         private void sworker_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             DataAccess data = new DataAccess();
-            this.DataContext = data.SelectWorker(workers[sworker.SelectedIndex].id_work);
+            if(sworker.SelectedIndex != -1)
+                this.DataContext = data.SelectWorker(workers[sworker.SelectedIndex].id_work);
         }
     }
 }
