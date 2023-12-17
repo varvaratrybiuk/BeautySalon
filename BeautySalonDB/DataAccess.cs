@@ -433,5 +433,26 @@ namespace BeautySalonDB
                 return inform;
             }
         }
+        public void DeleteOrder(int id_order)
+        {
+            using (ApplicationConfig db = new())
+            {
+                db.Database.ExecuteSql($"DELETE FROM Orders WHERE id_ord = {id_order}");
+            }
+        }
+        public void UpdateAllPrice(float procent)
+        {
+            using (ApplicationConfig db = new())
+            {
+                db.Database.ExecuteSql($"EXEC Update_Price {procent}");
+            }
+        }
+        public void UpdatePrice(float procent, int id_serv)
+        {
+            using (ApplicationConfig db = new())
+            {
+                db.Database.ExecuteSql($"UPDATE Services SET price = (price * {procent}) WHERE id_serv = {id_serv}");
+            }
+        }
     }
 }

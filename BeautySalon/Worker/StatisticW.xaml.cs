@@ -21,8 +21,8 @@ namespace BeautySalon.Worker
     /// </summary>
     public partial class StatisticW : Page
     {
-        private decimal price = 0;
-        private List<string> names;
+        private static decimal price = 0;
+        private static List<string> names;
         public StatisticW()
         {
             InitializeComponent();

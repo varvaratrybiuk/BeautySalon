@@ -24,7 +24,7 @@ namespace BeautySalon
         {
             InitializeComponent();
             FullNameBlock.Text = User.FullName;
-            Menu.ItemsSource = new List<string> { "Додати замовлення", "Переглянути замовлення", "Оновити дані", "Статистика" };
+            Menu.ItemsSource = new List<string> { "Додати замовлення", "Переглянути замовлення", "Оновити дані", "Статистика",  "Видалити замовлення"};
             Menu.SelectedIndex = 0;
             
         }
@@ -51,8 +51,13 @@ namespace BeautySalon
             {
                 Orders.Content= new ChangeInform();
             }
-            else{
+            else if(Menu.SelectedIndex == 3)
+            {
                 Orders.Content = new StatisticC();
+            }
+            else
+            {
+                Orders.Content = new DeleteOrder();
             }
         }
 

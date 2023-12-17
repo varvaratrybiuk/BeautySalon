@@ -24,9 +24,9 @@ namespace BeautySalon
     /// </summary>
     public partial class MakeanOrder : Page
     {
-        private DataAccess data = new DataAccess();
-        List<SelectService> services;
-        List<SalonWorkSelect> works;
+        private static DataAccess data = new DataAccess();
+        private static List<SelectService> services = new();
+        private static List<SalonWorkSelect> works = new();
         public MakeanOrder()
         {
             InitializeComponent();
@@ -48,17 +48,11 @@ namespace BeautySalon
             DateTime date;
             if (DateTime.TryParse(timebox.Text, out DateTime time))
             {
-
                 if (proceduradate.SelectedDate.HasValue)
                 {
                     date = proceduradate.SelectedDate.Value.Date + time.TimeOfDay;
-                    int dis = 0;
-                    if(proceduradate.SelectedDate.Value.Date == User.birthday)
-                    {
-                        dis = 5;
-                    }
-                    string mes = data.MakeanOrder(User.id, date, dis, services[ServiceCombo.SelectedIndex].id_serv, works[WorkerCombo.SelectedIndex].id_work);
-                    MessageBox.Show(mes + $" Ціна: {services[ServiceCombo.SelectedIndex].price}", WindowTitle, MessageBoxButton.OK);
+                    string mes = data.MakeanOrder(User.id, date, 0, services[ServiceCombo.SelectedIndex].id_serv, works[WorkerCombo.SelectedIndex].id_work);
+                    MessageBox.Show(mes + $" Ціна без знижки: {services[ServiceCombo.SelectedIndex].price}", WindowTitle, MessageBoxButton.OK);
                 }
                 else
                 {

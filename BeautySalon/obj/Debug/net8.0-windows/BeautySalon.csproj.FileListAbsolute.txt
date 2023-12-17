@@ -90,3 +90,7 @@ C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Mana
 C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Manager\UpdateWorker.baml
 C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Manager\ManagerWindow.g.cs
 C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Manager\ManagerWindow.baml
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Customer\DeleteOrder.g.cs
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Customer\DeleteOrder.baml
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Manager\UpdatePrice.g.cs
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Manager\UpdatePrice.baml

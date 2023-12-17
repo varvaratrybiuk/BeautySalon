@@ -21,8 +21,8 @@ namespace BeautySalon.Customer
     /// </summary>
     public partial class StatisticC : Page
     {
-        private decimal price = 0;
-        private List<string> names;
+        private static decimal price = 0;
+        private static List<string> names = new();
         public StatisticC()
         {
             InitializeComponent();

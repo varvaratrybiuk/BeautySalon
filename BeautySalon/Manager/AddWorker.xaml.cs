@@ -22,7 +22,7 @@ namespace BeautySalon.Manager
     /// </summary>
     public partial class AddWorker : Page
     {
-        List<SelectLocation> locations;
+        private static List<SelectLocation> locations = new();
         public AddWorker()
         {
             InitializeComponent();

@@ -25,7 +25,7 @@ namespace BeautySalon.Worker
     /// </summary>
     public partial class AddOrder : Page
     {
-        List<SelectService> services;
+       private static List<SelectService> services = new();
         public AddOrder()
         {
             InitializeComponent();
@@ -46,12 +46,8 @@ namespace BeautySalon.Worker
                     {
                         var cus = data.ReturnCusIdBirth(cname.Text, clastname.Text, cphone.Text);
                         date = proceduradate.SelectedDate.Value.Date + time.TimeOfDay;
-                        int dis = 0;
-                        if (proceduradate.SelectedDate.Value.Date == cus.birthday)
-                        {
-                            dis = 5;
-                        }
-                        data.MakeanOrder(cus.id_cus, date, dis, services[ServiceCombo.SelectedIndex].id_serv, User.id);
+                        string mes = data.MakeanOrder(cus.id_cus, date, 0, services[ServiceCombo.SelectedIndex].id_serv, User.id);
+                        MessageBox.Show(mes);
                     }
                     else
                     {

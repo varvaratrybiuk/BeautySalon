@@ -26,7 +26,7 @@ namespace BeautySalon.Manager
         {
             InitializeComponent();
             FullNameBlock.Text = User.FullName;
-            Menu.ItemsSource = new List<string> { "Додати робітника", "Переглянути статистику по містам і клієнтам", "Оновити дані працівника", "Видалити працівника" };
+            Menu.ItemsSource = new List<string> { "Додати робітника", "Переглянути статистику по містам і клієнтам", "Оновити дані працівника", "Видалити працівника", "Оновити ціни" };
             Menu.SelectedIndex = 0;
         }
 
@@ -50,9 +50,13 @@ namespace BeautySalon.Manager
             {
                 Content.Content = new UpdateWorker();
             }
-            else
+            else if (Menu.SelectedIndex == 3)
             {
                 Content.Content = new DeleteWorker();
+            }
+            else
+            {
+                Content.Content = new UpdatePrice();
             }
         }
     }

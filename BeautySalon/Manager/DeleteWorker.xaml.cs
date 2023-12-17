@@ -23,7 +23,7 @@ namespace BeautySalon.Manager
     /// </summary>
     public partial class DeleteWorker : Page
     {
-        List<SalonWorkSelect> sworker;
+        private static List<SalonWorkSelect> sworker = new List<SalonWorkSelect>();
         public DeleteWorker()
         {
             InitializeComponent();

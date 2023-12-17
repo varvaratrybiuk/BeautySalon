@@ -22,8 +22,8 @@ namespace BeautySalon.Manager
     /// </summary>
     public partial class CityandCusStatistic : Page
     {
-        private static List<SelectCustomerName> name;
-        private static List<SelectLocation> city;
+        private static List<SelectCustomerName> name = new();
+        private static List<SelectLocation> city = new();
         public CityandCusStatistic()
         {
             InitializeComponent();
