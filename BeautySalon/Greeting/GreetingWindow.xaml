@@ -38,7 +38,7 @@
             
             <Frame x:Name="LogReg" NavigationUIVisibility="Hidden"  Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"/>
             <Button x:Name="ihave" Content="Я вже маю акаунт"  Grid.Row="1" Grid.Column="1" Click="openLog_click" />
-            <Button x:Name="nohave" Content="Не маю акаунту" Grid.Row="1" Grid.Column="2"  Click="openReg_click"/>
+            <Button x:Name="nohave" Content="Немаю акаунту" Grid.Row="1" Grid.Column="2"  Click="openReg_click"/>
             <Button x:Name="Closeme" Grid.Row="0" Grid.Column="3" Width="20" Height="20" Click="close_click">
                 <Button.Background>
                     <ImageBrush ImageSource="/close.png"  Stretch="Fill"/>

@@ -27,9 +27,7 @@ namespace BeautySalonDB
             {
                 using (ApplicationConfig db = new ApplicationConfig())
                 {
-                    Customer newCustomer = new Customer(name, lastname, phone, date);
-                    db.Customers.Add(newCustomer);
-                    db.SaveChanges();
+                    db.Database.ExecuteSql($"INSERT INTO dbo.Customers (Cname, lastname, phone, birthday) VALUES ({name}, {lastname}, {phone}, {date})");
                     return true;
                 }
             }
@@ -43,9 +41,7 @@ namespace BeautySalonDB
             {
                 using (ApplicationConfig db = new ApplicationConfig())
                 {
-                    SalonWorker salonWorker = new SalonWorker(name, lastname, phone, position, date, id_salon);
-                    db.SalonWorkers.Add(salonWorker);
-                    db.SaveChanges();
+                    db.Database.ExecuteSql($"INSERT INTO dbo.SalonWorkers ([wname], [wlastname], [wphone], [position], [birthday], [id_salon]) VALUES ({name}, {lastname}, {phone}, {position},{date}, {id_salon})");
                     return true;
                 }
             }
@@ -68,7 +64,7 @@ namespace BeautySalonDB
             {
                 using (ApplicationConfig db = new())
                 {
-                    var newCustomer = db.Customers.FromSql($"SELECT * FROM Customers WHERE Cname = {name} OR lastname = {lastname} OR phone = {phone}").ToList();
+                    var newCustomer = db.Customers.FromSql($"SELECT * FROM Customers WHERE  phone = {phone}").ToList();
 
                     if (newCustomer.Any())
                     {
@@ -142,7 +138,7 @@ namespace BeautySalonDB
             {
                 using (ApplicationConfig db = new())
                 {
-                    var newWorker = db.SalonWorkers.FromSql($"SELECT * FROM SalonWorkers WHERE wname = {name} OR  wlastname = {lastname} OR  wphone = {phone}").ToList();
+                    var newWorker = db.SalonWorkers.FromSql($"SELECT * FROM SalonWorkers WHERE wphone = {phone}").ToList();
                     if (newWorker.Any())
                     {
                         currentUserid = newWorker.FirstOrDefault().id_work;
@@ -190,7 +186,7 @@ namespace BeautySalonDB
         {
             using (ApplicationConfig db = new())
             {
-                var Work = db.salonWorkSelects.FromSql($"SELECT CONCAT(wname, ' ', wlastname, ', ', position) AS FullName, id_work FROM SalonWorkers WHERE id_salon = {id_salon}").ToList();
+                var Work = db.salonWorkSelects.FromSql($"SELECT CONCAT(wname, ' ', wlastname, ', ', position) AS FullName, id_work FROM SalonWorkers WHERE id_salon = {id_salon} AND position != 'Директор'").ToList();
                 return Work;
             }
         }
@@ -288,7 +284,7 @@ namespace BeautySalonDB
             using (ApplicationConfig db = new())
             {
                 var info = db.customerStat.FromSql($"EXEC Stat {id_cus}, {spr} OUTPUT").ToList();
-                if(spr != null)
+                if(spr.Value != DBNull.Value)
                 {
                     sprice = (decimal)spr.Value;
                 }

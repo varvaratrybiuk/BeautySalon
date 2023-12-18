@@ -94,3 +94,4 @@ C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Cust
 C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Customer\DeleteOrder.baml
 C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Manager\UpdatePrice.g.cs
 C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\Manager\UpdatePrice.baml
+C:\Users\User\source\repos\BeautySalon\BeautySalon\obj\Debug\net8.0-windows\BeautySalon.sourcelink.json

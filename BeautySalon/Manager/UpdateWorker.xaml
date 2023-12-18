@@ -54,7 +54,7 @@
                 <RowDefinition Height="20"/>
             </Grid.RowDefinitions>
             <TextBlock Text="Працівник" Grid.Row="1" Grid.Column="3" Margin="5"/>
-            <ComboBox x:Name="sworker" Grid.Row="2" Grid.Column="3" Width="140" HorizontalAlignment="left" Margin="5" SelectionChanged="sworker_SelectionChanged"/>
+            <ComboBox x:Name="sworker" Grid.Row="2" Grid.Column="3" Width="180" HorizontalAlignment="left" Margin="5" SelectionChanged="sworker_SelectionChanged"/>
             <TextBox x:Name="name" Grid.Row="1" Grid.Column="2" Text="{Binding wname}"/>
             <TextBox x:Name="lastname" Grid.Row="2" Grid.Column="2" Text="{Binding wlastname}"/>
             <TextBox x:Name="phonenumber" Grid.Row="3" Grid.Column="2" Text="{Binding wphone}"/>
