@@ -9,24 +9,19 @@ namespace BeautySalonDB.Models
 {
     public class Customer
     {
-        [Key]
-        public int id_cus { get; set; }
-        public string Cname { get; set; }
-        public string lastname { get; set; }
-        public string phone { get; set; }
-        public DateTime birthday { get; set; }
-        public ICollection<Order> orders { get; set; } = new List<Order>();
+        private readonly List<Appointment> _appointments = [];
+        public int Id { get; }
+        public string FirstName { get; }
+        public string LastName { get; }
+        public string PhoneNumber { get; }
+        public DateTime BirthDate { get; }
+        public string? PasswordHash { get; }
+        public bool IsActive { get; }
+        public IReadOnlyCollection<Appointment> Appointments => _appointments.AsReadOnly();
 
-        public Customer()
-        {}
-        public Customer( string Cname, string lastname, string phone, DateTime birthday)
-        {
-          
-            this.Cname = Cname;
-            this.lastname = lastname;
-            this.phone = phone;
-            this.birthday = birthday;
-        }
+        private Customer() { }
+
+
 
     }
 }
