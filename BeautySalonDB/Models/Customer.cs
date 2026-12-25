@@ -12,7 +12,7 @@ namespace BeautySalonDB.Models
         private readonly List<Appointment> _appointments = [];
         public int Id { get; }
         public int UserId { get; private set; }
-        public bool IsActive { get; private set; }
+        public bool IsActive { get; private set; } = true;
         public IReadOnlyCollection<Appointment> Appointments => _appointments.AsReadOnly();
         public User User { get; private set; } = null!;
 

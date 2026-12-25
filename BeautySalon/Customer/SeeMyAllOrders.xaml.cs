@@ -1,36 +1,11 @@
-﻿
-using System.Windows;
-using System.Windows.Controls;
+﻿using System.Windows.Controls;
 
+namespace BeautySalon;
 
-namespace BeautySalon
+public partial class SeeMyAllOrders : UserControl
 {
-    /// <summary>
-    /// Interaction logic for SeeMyAllOrders.xaml
-    /// </summary>
-    public partial class SeeMyAllOrders : UserControl
+    public SeeMyAllOrders()
     {
-       // public static List<SeeMyOrders> seeMyOrders  = new List<SeeMyOrders>();
-        public SeeMyAllOrders()
-        {
-            InitializeComponent();
-
-           
-        }
-
-        private void datechoose_SelectedDatesChanged(object sender, SelectionChangedEventArgs e)
-        {
-            //DataAccess data = new();
-            //seeMyOrders = data.SeemyOrders(User.id, datechoose.SelectedDate.Value);
-            //orders.ItemsSource = seeMyOrders;
-        }
-
-        private void All_Click(object sender, RoutedEventArgs e)
-        {
-            //DataAccess data = new();
-            //seeMyOrders = data.SeeMyAllOrders(User.id);
-            //orders.ItemsSource = seeMyOrders;
-            
-        }
+        InitializeComponent();
     }
 }

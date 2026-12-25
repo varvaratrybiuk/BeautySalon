@@ -10,6 +10,9 @@
     <Compile Update="Customer\ChangeInform.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="Customer\CustomerWindow.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="Customer\DeleteOrder.xaml.cs">
       <SubType>Code</SubType>
     </Compile>

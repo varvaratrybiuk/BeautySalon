@@ -1,5 +1,7 @@
 ﻿using BeautySalon.Attributes;
+using BeautySalon.Navigation;
 using BeautySalon.Stores;
+using BeautySalon.ViewModels.CustomerViewModels;
 using BeautySalonDB.Enum;
 using BeautySalonDB.Models;
 using BeautySalonDB.Repositories.Interfaces;
@@ -16,6 +18,7 @@ namespace BeautySalon.ViewModels.AuthViewModels
         private readonly IUserRepository _userRepository;
         private readonly IPasswordHasher<User> _userPasswordHasher;
         private readonly CurrentUserStore _store;
+        private readonly INavigator<CustomerWindowViewModel> _customerWindowNavigator;
 
         [ObservableProperty]
         [NotifyDataErrorInfo]
@@ -37,11 +40,13 @@ namespace BeautySalon.ViewModels.AuthViewModels
         public LoginViewModel(
             IUserRepository userRepository,
             IPasswordHasher<User> userPasswordHasher,
-            CurrentUserStore store)
+            CurrentUserStore store,
+            INavigator<CustomerWindowViewModel> customerWindowNavigator)
         {
             _userRepository = userRepository;
             _userPasswordHasher = userPasswordHasher;
             _store = store;
+            _customerWindowNavigator = customerWindowNavigator;
 
             ErrorsChanged += (_, _) => OnPropertyChanged("Item[]");
         }
@@ -76,6 +81,8 @@ namespace BeautySalon.ViewModels.AuthViewModels
             }
 
             _store.SignIn(new AuthenticatedUser(user.Id, user.ToString(), user.Role));
+            if (user.Role == UserRole.Customer)
+                _customerWindowNavigator.Navigate();
         }
     }
 }

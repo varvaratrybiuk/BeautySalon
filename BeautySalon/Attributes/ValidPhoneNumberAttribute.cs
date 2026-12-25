@@ -30,11 +30,13 @@ namespace BeautySalon.Attributes
                 return false;
             }
 
-            normalizedPhoneNumber = unformattedPhoneNumber.StartsWith('+')
-                ? "0" + unformattedPhoneNumber[4..]
-                : unformattedPhoneNumber.StartsWith("380", StringComparison.Ordinal)
-                    ? "0" + unformattedPhoneNumber[3..]
-                    : unformattedPhoneNumber;
+            var plainPhoneNumber = unformattedPhoneNumber.StartsWith('+')
+                 ? "0" + unformattedPhoneNumber[4..]
+                 : unformattedPhoneNumber.StartsWith("380", StringComparison.Ordinal)
+                     ? "0" + unformattedPhoneNumber[3..]
+                     : unformattedPhoneNumber;
+
+            normalizedPhoneNumber = $"({plainPhoneNumber[..3]})-{plainPhoneNumber[3..6]}-{plainPhoneNumber[6..8]}-{plainPhoneNumber[8..10]}";
             return true;
         }
 

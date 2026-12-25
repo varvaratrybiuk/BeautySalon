@@ -23,5 +23,15 @@ namespace BeautySalonDB.Repositories
                             || (user.Customer != null && user.Customer.IsActive)),
                     cancellationToken);
         }
+
+        public Task<User?> GetActiveCustomerByUserIdAsync(int userId, CancellationToken cancellationToken = default)
+        {
+            return dbContext.Users
+                .SingleOrDefaultAsync(
+                    user => user.Id == userId
+                        && user.Customer != null
+                        && user.Customer.IsActive,
+                    cancellationToken);
+        }
     }
 }

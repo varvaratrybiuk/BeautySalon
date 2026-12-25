@@ -1,7 +1,9 @@
-﻿using BeautySalon.Navigation;
+﻿using BeautySalon.Guards;
+using BeautySalon.Navigation;
 using BeautySalon.Stores;
 using BeautySalon.ViewModels;
 using BeautySalon.ViewModels.AuthViewModels;
+using BeautySalon.ViewModels.CustomerViewModels;
 using BeautySalonDB;
 using BeautySalonDB.Models;
 using BeautySalonDB.Repositories;
@@ -39,13 +41,25 @@ namespace BeautySalon
             });
 
             services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<ICustomerRepository, CustomerRepository>();
+            services.AddScoped<ISalonLocationRepository, SalonLocationRepository>();
+            services.AddScoped<ISalonWorkerRepository, SalonWorkerRepository>();
+            services.AddScoped<IServiceRepository, ServiceRepository>();
+            services.AddScoped<IAppointmentRepository, AppointmentRepository>();
             services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+            services.AddScoped<ISessionGuard, SessionGuard>();
             services.AddSingleton<CurrentUserStore>();
             services.AddSingleton<NavigationStore>();
 
             services.AddScoped<LoginViewModel>();
             services.AddScoped<RegistrationViewModel>();
             services.AddScoped<GreetingViewModel>();
+            services.AddScoped<BookAppointmentViewModel>();
+            services.AddScoped<ChangeInfoViewModel>();
+            services.AddScoped<SeeAllMyOrdersViewModel>();
+            services.AddScoped<DeleteOrderViewModel>();
+            services.AddScoped<CustomerStatisticViewModel>();
+            services.AddScoped<CustomerWindowViewModel>();
 
             services.AddSingleton<INavigator<GreetingViewModel>>(sp =>
                  new NavigationService<GreetingViewModel>(
@@ -58,6 +72,11 @@ namespace BeautySalon
                 new NavigationService<LoginViewModel>(
                     serviceProvider.GetRequiredService<NavigationStore>(),
                     serviceProvider.GetRequiredService<LoginViewModel>));
+
+            services.AddScoped<INavigator<CustomerWindowViewModel>>(serviceProvider =>
+                new NavigationService<CustomerWindowViewModel>(
+                    serviceProvider.GetRequiredService<NavigationStore>(),
+                    serviceProvider.GetRequiredService<CustomerWindowViewModel>));
 
             _serviceProvider = services.BuildServiceProvider();
         }

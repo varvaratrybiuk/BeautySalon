@@ -40,6 +40,14 @@ namespace BeautySalonDB.Models
 
        
 
+        public void UpdateProfile(string firstName, string lastName, string phoneNumber, DateTime birthDate)
+        {
+            FirstName = firstName;
+            LastName = lastName;
+            PhoneNumber = phoneNumber;
+            BirthDate = birthDate;
+        }
+
         public void SetPasswordHash(string passwordHash) => PasswordHash = passwordHash;
         public override string ToString()
         {

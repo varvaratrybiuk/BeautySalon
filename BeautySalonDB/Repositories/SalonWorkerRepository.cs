@@ -8,6 +8,32 @@ namespace BeautySalonDB.Repositories;
 public sealed class SalonWorkerRepository(ApplicationConfig dbContext)
     : GenericRepository<SalonWorker>(dbContext), ISalonWorkerRepository
 {
+    public async Task<IReadOnlyList<SalonWorker>> GetActiveAsync(CancellationToken cancellationToken = default)
+    {
+        return await dbContext.SalonWorkers
+            .AsNoTracking()
+            .Include(worker => worker.User)
+            .Include(worker => worker.Services)
+            .Where(worker => worker.IsActive && worker.User.Role == UserRole.Worker)
+            .OrderBy(worker => worker.User.LastName)
+            .ThenBy(worker => worker.User.FirstName)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<SalonWorker?> GetActiveByUserIdAsync(
+        int userId,
+        CancellationToken cancellationToken = default)
+    {
+        return await dbContext.SalonWorkers
+            .AsNoTracking()
+            .Include(worker => worker.User)
+            .Include(worker => worker.Services)
+            .Where(worker =>
+                worker.IsActive &&
+                worker.User.Role == UserRole.Worker &&
+                worker.UserId == userId)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
 
     public async Task<IReadOnlyList<SalonWorker>> GetActiveBySalonAsync(
         int salonId,
@@ -16,6 +42,7 @@ public sealed class SalonWorkerRepository(ApplicationConfig dbContext)
         return await dbContext.SalonWorkers
             .AsNoTracking()
             .Include(worker => worker.User)
+            .Include(worker => worker.Services)
             .Where(worker =>
                 worker.IsActive &&
                 worker.User.Role == UserRole.Worker &&

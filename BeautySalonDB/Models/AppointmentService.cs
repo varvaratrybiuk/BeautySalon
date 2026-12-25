@@ -9,14 +9,24 @@ namespace BeautySalonDB.Models
 {
     public class AppointmentService
     {
-        public int ServiceId { get; }
-        public int AppointmentId { get;  }
-        public int SalonWorkerId { get; }
-        public decimal Price { get; }
-        public Appointment Appointment { get; } = null!;
-        public SalonWorker SalonWorker { get;  } = null!;
-        public Service Service { get; } = null!;
+        public int ServiceId { get; private set; }
+        public int AppointmentId { get; private set; }
+        public int SalonWorkerId { get; private set; }
+        public decimal Price { get; private set; }
+        public Appointment Appointment { get; private set; } = null!;
+        public SalonWorker SalonWorker { get; private set; } = null!;
+        public Service Service { get; private set; } = null!;
 
         private AppointmentService() { }
+
+        internal static AppointmentService Create(int serviceId, int salonWorkerId, decimal price)
+        {
+            return new AppointmentService
+            {
+                ServiceId = serviceId,
+                SalonWorkerId = salonWorkerId,
+                Price = price
+            };
+        }
     }
 }

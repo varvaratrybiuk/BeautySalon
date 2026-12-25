@@ -158,6 +158,12 @@ namespace BeautySalonDB
                 entity.HasOne(worker => worker.Location)
                     .WithMany(location => location.Workers)
                     .HasForeignKey(worker => worker.SalonId);
+                entity.HasMany(w => w.Services)
+                    .WithMany(s => s.SalonWorkers)
+                    .UsingEntity<Dictionary<string, object>>(
+                        "WorkerServices",
+                        r => r.HasOne<Service>().WithMany().HasForeignKey("ServiceId"),
+                        l => l.HasOne<SalonWorker>().WithMany().HasForeignKey("SalonWorkerId"));
                 entity.Navigation(worker => worker.AppointmentServices)
                     .HasField("_appointmentServices")
                     .UsePropertyAccessMode(PropertyAccessMode.Field);
