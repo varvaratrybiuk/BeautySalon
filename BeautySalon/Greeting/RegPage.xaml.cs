@@ -1,59 +1,30 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
+﻿using BeautySalon.ViewModels.AuthViewModels;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-using BeautySalonDB;
-using Microsoft.Extensions.Logging;
-using Microsoft.SqlServer.Server;
 
 namespace BeautySalon
 {
-    /// <summary>
-    /// Interaction logic for RegPage.xaml
-    /// </summary>
-    public partial class RegPage : Page
+    public partial class RegPage : UserControl
     {
         public RegPage()
         {
             InitializeComponent();
         }
 
-        private void RegMe_Click(object sender, RoutedEventArgs e)
+        public RegPage(RegistrationViewModel viewModel) : this()
         {
-           DataAccess data = new DataAccess();
-           DateTime bdate;
-            if (!string.IsNullOrEmpty(firstname.Text) &&
-                !string.IsNullOrEmpty(lastname.Text) &&
-                !string.IsNullOrEmpty(phonenumber.Text) &&
-                birthday.SelectedDate.HasValue)
-            {   
-                    if (!data.ContainsCustomersReg(firstname.Text, lastname.Text, phonenumber.Text))
-                    {
-                        if (data.InsertCustomerData(firstname.Text, lastname.Text, phonenumber.Text, birthday.SelectedDate.Value.Date))
-                            MessageBox.Show("Створення клієнта вдалося!", WindowTitle, MessageBoxButton.OK, MessageBoxImage.Information);
-                        else
-                            MessageBox.Show("Номер телефону не задовільняє форму (000)-000-00-00", WindowTitle, MessageBoxButton.OK, MessageBoxImage.Error);
-                    }
-                    else
-                    {
-                        MessageBox.Show("Ваш обліковий запис вже існує", WindowTitle, MessageBoxButton.OK, MessageBoxImage.Error);
-                    }
-            }
-            else
-            {
-                MessageBox.Show("Ви пропустили заповнити поле!", WindowTitle, MessageBoxButton.OK, MessageBoxImage.Error);
-            }
+            DataContext = viewModel;
+        }
 
+        private void PasswordInput_PasswordChanged(object sender, System.Windows.RoutedEventArgs e)
+        {
+            if (DataContext is RegistrationViewModel viewModel && sender is PasswordBox passwordBox)
+                viewModel.Password = passwordBox.Password;
+        }
+
+        private void PasswordVisibility_Changed(object sender, System.Windows.RoutedEventArgs e)
+        {
+            if (DataContext is RegistrationViewModel viewModel)
+                PasswordInput.Password = viewModel.Password;
         }
     }
 }

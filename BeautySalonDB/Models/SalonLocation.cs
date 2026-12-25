@@ -11,10 +11,10 @@ namespace BeautySalonDB.Models
     {
         private readonly List<SalonWorker> _workers = [];
         public int Id { get; }
-        public string City { get; }
-        public string StreetName { get; }
-        public string PhoneNumber { get;  }
-        public string Email { get;  }
+        public string City { get; } = null!;
+        public string StreetName { get; } = null!;
+        public string PhoneNumber { get;  } = null!;
+        public string Email { get;  } = null!;
         public decimal Rating { get; }
         public bool IsActive { get; }
         public IReadOnlyCollection<SalonWorker> Workers => _workers.AsReadOnly();

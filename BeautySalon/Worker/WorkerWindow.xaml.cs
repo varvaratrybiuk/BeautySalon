@@ -1,7 +1,6 @@
 ﻿using BeautySalon.Customer;
 using BeautySalon.Worker;
 using BeautySalonDB;
-using BeautySalonDB.Procedures;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,9 +26,9 @@ namespace BeautySalon
         public WorkerWindow()
         {
             InitializeComponent();
-            FullNameBlock.Text = User.FullName;
-            Menu.ItemsSource = new List<string> { "Переглянути роботи", "Додати замолення", "Статистика" };
-            Menu.SelectedIndex = 0;
+            //FullNameBlock.Text = User.FullName;
+            //Menu.ItemsSource = new List<string> { "Переглянути роботи", "Додати замолення", "Статистика" };
+            //Menu.SelectedIndex = 0;
         }
 
         private void close_click(object sender, RoutedEventArgs e)
@@ -39,19 +38,19 @@ namespace BeautySalon
 
         private void Menu_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (Menu.SelectedIndex == 0)
-            {
-                Orders.Content = new SeeMyWork();
+            //if (Menu.SelectedIndex == 0)
+            //{
+            //    Orders.Content = new SeeMyWork();
 
-            }
-            else if(Menu.SelectedIndex == 1)
-            {
-                Orders.Content = new AddOrder();
-            }
-            else if(Menu.SelectedIndex == 2) 
-            {
-                Orders.Content = new StatisticW();
-            }
+            //}
+            //else if(Menu.SelectedIndex == 1)
+            //{
+            //    Orders.Content = new AddOrder();
+            //}
+            //else if(Menu.SelectedIndex == 2) 
+            //{
+            //    Orders.Content = new StatisticW();
+            //}
         }
     }
 }

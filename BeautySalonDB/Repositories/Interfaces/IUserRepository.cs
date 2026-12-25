@@ -1,0 +1,14 @@
+﻿using BeautySalonDB.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace BeautySalonDB.Repositories.Interfaces
+{
+    public interface IUserRepository : IRepository<User>
+    {
+        Task<User?> GetActiveByPhoneNumberAsync(string phoneNumber, CancellationToken cancellationToken = default);
+    }
+}

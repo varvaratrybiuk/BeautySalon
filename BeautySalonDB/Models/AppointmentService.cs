@@ -13,9 +13,9 @@ namespace BeautySalonDB.Models
         public int AppointmentId { get;  }
         public int SalonWorkerId { get; }
         public decimal Price { get; }
-        public Appointment Appointment { get; }
-        public SalonWorker SalonWorker { get;  }
-        public Service Service { get; }
+        public Appointment Appointment { get; } = null!;
+        public SalonWorker SalonWorker { get;  } = null!;
+        public Service Service { get; } = null!;
 
         private AppointmentService() { }
     }

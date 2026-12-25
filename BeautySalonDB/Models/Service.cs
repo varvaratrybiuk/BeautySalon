@@ -11,8 +11,8 @@ namespace BeautySalonDB.Models
     {
         private readonly List<AppointmentService> _appointmentServices = [];
         public int Id{ get; }
-        public string Name { get; }
-        public decimal Price { get;  }
+        public string Name { get; } = null!;
+        public decimal Price { get;  } 
         public TimeOnly Duration { get; }
         public bool IsActive { get; }
         public IReadOnlyCollection<AppointmentService> AppointmentServices => _appointmentServices.AsReadOnly();

@@ -19,26 +19,27 @@ namespace BeautySalon.Customer
     /// <summary>
     /// Interaction logic for StatisticC.xaml
     /// </summary>
-    public partial class StatisticC : Page
+    public partial class StatisticC : UserControl
     {
-        private static decimal price = 0;
-        private static List<string> names = new();
+
+        //private static decimal price = 0;
+        //private static List<string> names = new();
         public StatisticC()
         {
             InitializeComponent();
 
-            DataAccess dataAccess = new DataAccess();
-            names = dataAccess.SelectServ().Select(n => n.nameserv).ToList();
-            Serv.ItemsSource = names;
-            info.ItemsSource = dataAccess.CustomerStats(User.id, ref price);
-            Sum.Text = price.ToString();
+            //DataAccess dataAccess = new DataAccess();
+            //names = dataAccess.SelectServ().Select(n => n.nameserv).ToList();
+            //Serv.ItemsSource = names;
+            //info.ItemsSource = dataAccess.CustomerStats(User.id, ref price);
+            //Sum.Text = price.ToString();
         }
 
         private void Serv_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            DataAccess dataAccess = new DataAccess();
-            info.ItemsSource = dataAccess.ServStats(User.id, ref price, names[Serv.SelectedIndex]);
-            Sum.Text = price.ToString();
+            //DataAccess dataAccess = new DataAccess();
+            //info.ItemsSource = dataAccess.ServStats(User.id, ref price, names[Serv.SelectedIndex]);
+            //Sum.Text = price.ToString();
 
         }
 

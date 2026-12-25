@@ -16,7 +16,7 @@ namespace BeautySalonDB.Models
         public DateTime StartTime { get; }
         public int DiscountPercent { get; }
         public AppointmentStatus Status { get; }
-        public Customer Customer { get; }
+        public Customer Customer { get; } = null!;
         public IReadOnlyCollection<AppointmentService> AppointmentServices => _appointmentServices.AsReadOnly();
 
         private Appointment() { }

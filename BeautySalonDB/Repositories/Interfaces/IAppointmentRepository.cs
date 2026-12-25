@@ -11,5 +11,5 @@ public interface IAppointmentRepository : IRepository<Appointment>
         DateTime startInclusive,
         DateTime endExclusive,
         CancellationToken cancellationToken = default);
-    Task<bool> IsWorkerBusyAsync(int workerId, DateTime newStart, DateTime newEnd)
+    Task<bool> IsWorkerBusyAsync(int workerId, DateTime newStart, DateTime newEnd);
 }

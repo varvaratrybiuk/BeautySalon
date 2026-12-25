@@ -19,26 +19,26 @@ namespace BeautySalon.Worker
     /// <summary>
     /// Interaction logic for StatisticW.xaml
     /// </summary>
-    public partial class StatisticW : Page
+    public partial class StatisticW : UserControl
     {
-        private static decimal price = 0;
-        private static List<string> names;
+        //private static decimal price = 0;
+        //private static List<string> names;
         public StatisticW()
         {
             InitializeComponent();
-            DataAccess dataAccess = new DataAccess();
-            names = dataAccess.SelectServ().Select(n => n.nameserv).ToList();
-            Serv.ItemsSource = names;
-            info.ItemsSource = dataAccess.WorkerStats(User.id, ref price);
-            Sum.Text = price.ToString();
+            //DataAccess dataAccess = new DataAccess();
+            //names = dataAccess.SelectServ().Select(n => n.nameserv).ToList();
+            //Serv.ItemsSource = names;
+            //info.ItemsSource = dataAccess.WorkerStats(User.id, ref price);
+            //Sum.Text = price.ToString();
         }
 
         private void Serv_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
 
-            DataAccess dataAccess = new DataAccess();
-            info.ItemsSource = dataAccess.WorkerServStats(User.id, ref price, names[Serv.SelectedIndex]);
-            Sum.Text = price.ToString();
+            //DataAccess dataAccess = new DataAccess();
+            //info.ItemsSource = dataAccess.WorkerServStats(User.id, ref price, names[Serv.SelectedIndex]);
+            //Sum.Text = price.ToString();
 
             
             

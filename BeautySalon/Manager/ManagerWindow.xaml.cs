@@ -25,39 +25,39 @@ namespace BeautySalon.Manager
         public ManagerWindow()
         {
             InitializeComponent();
-            FullNameBlock.Text = User.FullName;
-            Menu.ItemsSource = new List<string> { "Додати робітника", "Переглянути статистику по містам і клієнтам", "Оновити дані працівника", "Видалити працівника", "Оновити ціни" };
-            Menu.SelectedIndex = 0;
+            //FullNameBlock.Text = User.FullName;
+            //Menu.ItemsSource = new List<string> { "Додати робітника", "Переглянути статистику по містам і клієнтам", "Оновити дані працівника", "Видалити працівника", "Оновити ціни" };
+            //Menu.SelectedIndex = 0;
         }
 
         private void close_click(object sender, RoutedEventArgs e)
         {
-            this.Close();
+            //this.Close();
         }
 
         private void Menu_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (Menu.SelectedIndex == 0)
-            {
-                Content.Content = new AddWorker();
+            //if (Menu.SelectedIndex == 0)
+            //{
+            //    Content.Content = new AddWorker();
 
-            }
-            else if (Menu.SelectedIndex == 1)
-            {
-                Content.Content = new CityandCusStatistic();
-            }
-            else if (Menu.SelectedIndex == 2)
-            {
-                Content.Content = new UpdateWorker();
-            }
-            else if (Menu.SelectedIndex == 3)
-            {
-                Content.Content = new DeleteWorker();
-            }
-            else
-            {
-                Content.Content = new UpdatePrice();
-            }
+            //}
+            //else if (Menu.SelectedIndex == 1)
+            //{
+            //    Content.Content = new CityandCusStatistic();
+            //}
+            //else if (Menu.SelectedIndex == 2)
+            //{
+            //    Content.Content = new UpdateWorker();
+            //}
+            //else if (Menu.SelectedIndex == 3)
+            //{
+            //    Content.Content = new DeleteWorker();
+            //}
+            //else
+            //{
+            //    Content.Content = new UpdatePrice();
+            //}
         }
     }
 }

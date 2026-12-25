@@ -24,7 +24,10 @@ namespace BeautySalonDB.Repositories
             dbContext.Set<T>().AddRange(entities);
         }
 
-      
+        public async Task SaveChangesAsync(CancellationToken ct = default)
+        {
+           await dbContext.SaveChangesAsync(ct);
+        }
 
        
     }

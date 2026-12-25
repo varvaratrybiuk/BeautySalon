@@ -1,4 +1,4 @@
-﻿using BeautySalonDB.Procedures;
+﻿
 using BeautySalonDB;
 using System;
 using System.Collections.Generic;
@@ -20,29 +20,31 @@ namespace BeautySalon.Customer
     /// <summary>
     /// Interaction logic for DeleteOrder.xaml
     /// </summary>
-    public partial class DeleteOrder : Page
+    public partial class DeleteOrder : UserControl
     {
-        public static List<SeeMyOrders> delorder = new List<SeeMyOrders>();
-        public static int selectedrowindex;
+       // private string WindowTitle => Window.GetWindow(this)?.Title ?? string.Empty;
+
+      //  public static List<SeeMyOrders> delorder = new List<SeeMyOrders>();
+        //public static int selectedrowindex;
         public DeleteOrder()
         {
             InitializeComponent();
-            DataAccess data = new();
-            delorder = data.SeeMyAllOrders(User.id);
-            orders.ItemsSource = delorder;
+            //DataAccess data = new();
+            //delorder = data.SeeMyAllOrders(User.id);
+            //orders.ItemsSource = delorder;
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
-            DataAccess data = new();
-            selectedrowindex = orders.SelectedIndex;
-            if(selectedrowindex != -1)
-            {
-                data.DeleteOrder(delorder[selectedrowindex].id_ord);
-                MessageBox.Show("Видалення успішне", WindowTitle, MessageBoxButton.OK, MessageBoxImage.Information);
-                delorder = data.SeeMyAllOrders(User.id);
-                orders.ItemsSource = delorder;
-            }
+            //DataAccess data = new();
+            //selectedrowindex = orders.SelectedIndex;
+            //if(selectedrowindex != -1)
+            //{
+            //    data.DeleteOrder(delorder[selectedrowindex].id_ord);
+            //    MessageBox.Show("Видалення успішне", WindowTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+            //    delorder = data.SeeMyAllOrders(User.id);
+            //    orders.ItemsSource = delorder;
+            //}
         }
     }
 }

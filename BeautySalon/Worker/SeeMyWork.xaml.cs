@@ -1,5 +1,4 @@
 ﻿using BeautySalonDB;
-using BeautySalonDB.Procedures;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,9 +19,9 @@ namespace BeautySalon.Worker
     /// <summary>
     /// Interaction logic for SeeMyWork.xaml
     /// </summary>
-    public partial class SeeMyWork : Page
+    public partial class SeeMyWork : UserControl
     {
-        public static List<MyWork> works = new() ;
+       // public static List<MyWork> works = new() ;
         public SeeMyWork()
         {
             InitializeComponent();
@@ -30,19 +29,19 @@ namespace BeautySalon.Worker
 
         private void datechoose_SelectedDatesChanged(object sender, SelectionChangedEventArgs e)
         {
-            DataAccess data = new();
-            if (datechoose.SelectedDate.Value != null)
-            {
-                works = data.SeeMyWork(User.id, datechoose.SelectedDate.Value);
-                orders.ItemsSource = works;
-            }
+            //DataAccess data = new();
+            //if (datechoose.SelectedDate.Value != null)
+            //{
+            //    works = data.SeeMyWork(User.id, datechoose.SelectedDate.Value);
+            //    orders.ItemsSource = works;
+            //}
         }
 
         private void All_Click(object sender, RoutedEventArgs e)
         {
-            DataAccess data = new();
-                works = data.SeeMyAllWork(User.id);
-                orders.ItemsSource = works;
+            //DataAccess data = new();
+            //    works = data.SeeMyAllWork(User.id);
+            //    orders.ItemsSource = works;
         }
     }
 }

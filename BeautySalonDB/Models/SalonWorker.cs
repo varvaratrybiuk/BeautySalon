@@ -9,16 +9,12 @@ namespace BeautySalonDB.Models
 
         private List<AppointmentService> _appointmentServices = [];
         public int Id { get; }
-        public string FirstName { get; }
-        public string LastName { get; }
-        public string PhoneNumber { get; }
-        public string Position { get; }
-        public DateTime Birthday { get; }
+        public string Position { get; } = null!;
         public int SalonId { get; }
-        public string? PasswordHash { get; }
-        public UserRole Role { get; set; } = UserRole.Worker;
+        public int UserId { get; }
         public bool IsActive { get; }
-        public SalonLocation Location { get; } 
+        public SalonLocation Location { get; } = null!;
+        public User User { get; } = null!;
         public IReadOnlyCollection<AppointmentService> AppointmentServices => _appointmentServices.AsReadOnly();
         private SalonWorker() { }
     }

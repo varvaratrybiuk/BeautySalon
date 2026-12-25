@@ -52,7 +52,7 @@
                     <ImageBrush ImageSource="/close.png"  Stretch="Fill"/>
                 </Button.Background>
             </Button>
-            <Frame x:Name="Orders" Margin="5" NavigationUIVisibility="Hidden" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"/>
+            <ContentControl x:Name="Orders" Margin="5" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"/>
         </Grid>
 
 
