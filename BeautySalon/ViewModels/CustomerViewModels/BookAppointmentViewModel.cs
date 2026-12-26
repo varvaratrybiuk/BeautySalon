@@ -1,4 +1,5 @@
-﻿using BeautySalon.Guards;
+﻿using BeautySalon.Attributes;
+using BeautySalon.Guards;
 using BeautySalon.Stores;
 using BeautySalonDB.Enum;
 using BeautySalonDB.Models;
@@ -7,6 +8,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 using System.Data.Common;
 using System.Globalization;
 
@@ -15,41 +18,52 @@ namespace BeautySalon.ViewModels.CustomerViewModels;
 public sealed record SalonLocationOption(int Id, string DisplayName);
 public sealed record SalonWorkerOption(int Id, int SalonId, string FullName, string Position, List<int> ServicesId);
 
-public partial class BookAppointmentViewModel : ObservableObject
+public partial class BookAppointmentViewModel : ObservableValidator
 {
     private readonly ISalonLocationRepository _locationRepository;
     private readonly ISalonWorkerRepository _workerRepository;
     private readonly IServiceRepository _serviceRepository;
     private readonly IAppointmentRepository _appointmentRepository;
     private readonly ISessionGuard _sessionGuard;
-    private IReadOnlyList<SalonWorkerOption> _allWorkers = [];
 
+    private IReadOnlyList<SalonWorkerOption> _allWorkers = [];
     private int? _customerId;
+    private bool _suppressMessageReset;
 
     public ObservableCollection<SalonLocationOption> Locations { get; } = [];
     public ObservableCollection<SalonWorkerOption> Workers { get; } = [];
     public ObservableCollection<Service> Services { get; } = [];
 
     [ObservableProperty]
+    [NotifyDataErrorInfo]
+    [Required(ErrorMessage = "Оберіть салон.")]
     private SalonLocationOption? _selectedLocation;
 
     [ObservableProperty]
+    [NotifyDataErrorInfo]
+    [Required(ErrorMessage = "Оберіть майстра.")]
     private SalonWorkerOption? _selectedWorker;
 
     [ObservableProperty]
+    [NotifyDataErrorInfo]
+    [Required(ErrorMessage = "Оберіть послугу.")]
     private Service? _selectedService;
 
     [ObservableProperty]
+    [NotifyDataErrorInfo]
+    [Required(ErrorMessage = "Вкажіть дату.")]
     private DateTime? _appointmentDate = DateTime.Today;
 
     [ObservableProperty]
+    [NotifyDataErrorInfo]
+    [Required(ErrorMessage = "Вкажіть час.")]
+    [TimeFormat("HH:mm", ErrorMessage = "Вкажіть час у форматі HH:mm, наприклад 09:30.")]
     private string _startTime = "09:00";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsReady))]
+    [NotifyPropertyChangedFor(nameof(LoadingMessage))]
     private bool _isBusy;
-
-    public bool IsReady => !IsBusy;
-    public string LoadingMessage => IsBusy ? "Завантаження..." : string.Empty;
 
     [ObservableProperty]
     private string? _errorMessage;
@@ -57,6 +71,8 @@ public partial class BookAppointmentViewModel : ObservableObject
     [ObservableProperty]
     private string? _successMessage;
 
+    public bool IsReady => !IsBusy;
+    public string LoadingMessage => IsBusy ? "Завантаження..." : string.Empty;
     public DateTime Today => DateTime.Today;
     public IAsyncRelayCommand LoadCommand { get; }
 
@@ -73,72 +89,80 @@ public partial class BookAppointmentViewModel : ObservableObject
         _appointmentRepository = appointmentRepository;
         _sessionGuard = sessionGuard;
         LoadCommand = new AsyncRelayCommand(LoadOptionsAsync);
+
+        ErrorsChanged += (_, _) => OnPropertyChanged("Item[]");
     }
 
-    partial void OnIsBusyChanged(bool value)
-    {
-        OnPropertyChanged(nameof(IsReady));
-        OnPropertyChanged(nameof(LoadingMessage));
-    }
+    public string? this[string propertyName] =>
+        GetErrors(propertyName).FirstOrDefault()?.ErrorMessage;
 
-    partial void OnAppointmentDateChanged(DateTime? value)
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
-        ErrorMessage = null;
-        SuccessMessage = null;
-    }
+        base.OnPropertyChanged(e);
 
-    partial void OnSelectedLocationChanged(SalonLocationOption? value)
-    {
-        SelectedWorker = null;
-        RefreshWorkers();
-    }
-
-    partial void OnSelectedServiceChanged(Service? value)
-    {
-        SelectedWorker = null;
-        RefreshWorkers();
-    }
-
-    private void RefreshWorkers()
-    {
-        Workers.Clear();
-
-        if (SelectedLocation is null || SelectedService is null)
+        if (_suppressMessageReset)
             return;
 
-        foreach (var worker in _allWorkers.Where(worker =>
-                     worker.SalonId == SelectedLocation.Id &&
-                     worker.ServicesId.Contains(SelectedService.Id)))
+        if (e.PropertyName is not (
+            nameof(ErrorMessage) or
+            nameof(SuccessMessage) or
+            nameof(IsBusy) or
+            nameof(IsReady) or
+            nameof(LoadingMessage) or
+            nameof(HasErrors) or
+            "Item[]"))
         {
-            Workers.Add(worker);
+            ErrorMessage = null;
+            SuccessMessage = null;
         }
     }
 
-    partial void OnStartTimeChanged(string value)
+    partial void OnSelectedLocationChanged(SalonLocationOption? value) => ResetWorkersForSelection();
+    partial void OnSelectedServiceChanged(Service? value) => ResetWorkersForSelection();
+
+    private void ResetWorkersForSelection()
     {
-        ErrorMessage = null;
-        SuccessMessage = null;
+        _suppressMessageReset = true;
+        try
+        {
+            SelectedWorker = null;
+            Workers.Clear();
+
+            if (SelectedLocation is null || SelectedService is null)
+                return;
+
+            foreach (var worker in GetMatchingWorkers(SelectedLocation.Id, SelectedService.Id))
+                Workers.Add(worker);
+        }
+        finally
+        {
+            _suppressMessageReset = false;
+        }
     }
 
-    async Task LoadOptionsAsync(CancellationToken cancellationToken = default)
+    private IEnumerable<SalonWorkerOption> GetMatchingWorkers(int salonId, int serviceId) =>
+        _allWorkers.Where(worker => worker.SalonId == salonId && worker.ServicesId.Contains(serviceId));
+
+    private async Task LoadOptionsAsync(CancellationToken cancellationToken = default)
     {
         IsBusy = true;
         ErrorMessage = null;
+        SuccessMessage = null;
         Services.Clear();
         Locations.Clear();
+        Workers.Clear();
         _allWorkers = [];
+
         try
         {
             var session = await _sessionGuard.EnsureCustomerAsync(cancellationToken: cancellationToken);
-
             if (!session.IsSuccess)
             {
                 ErrorMessage = session.ErrorMessage;
                 return;
             }
 
-            var customer = session.Profile!;
-            _customerId = customer.Id;
+            _customerId = session.Profile!.Id;
 
             var locations = await _locationRepository.GetActiveAsync(cancellationToken);
             var services = await _serviceRepository.GetActiveAsync(cancellationToken);
@@ -146,12 +170,29 @@ public partial class BookAppointmentViewModel : ObservableObject
 
             foreach (var location in locations)
                 Locations.Add(new SalonLocationOption(location.Id, $"{location.City}, {location.StreetName}"));
+
             foreach (var service in services)
                 Services.Add(service);
 
-            _allWorkers = [.. workers.Select(worker => new SalonWorkerOption(worker.Id, worker.SalonId, worker.User.ToString(), worker.Position, [.. worker.Services.Select(s => s.Id)]))];
+            _allWorkers = workers
+                .Select(worker => new SalonWorkerOption(
+                    worker.Id,
+                    worker.SalonId,
+                    worker.User.ToString(),
+                    worker.Position,
+                    [.. worker.Services.Select(s => s.Id)]))
+                .ToArray();
 
-            SelectedLocation = Locations.FirstOrDefault();
+            _suppressMessageReset = true;
+            try
+            {
+                SelectedLocation = Locations.FirstOrDefault();
+                ClearErrors();
+            }
+            finally
+            {
+                _suppressMessageReset = false;
+            }
         }
         catch (DbException)
         {
@@ -174,51 +215,45 @@ public partial class BookAppointmentViewModel : ObservableObject
 
         if (_customerId is null)
         {
-            ErrorMessage = "Не вдалося визначити профіль клієнта. Перезайдіть у застосунок.";
+            ErrorMessage = "Не вдалося визначити клієнта. Перезайдіть у застосунок.";
             return;
         }
 
-        if (SelectedLocation is null || SelectedWorker is null || SelectedService is null || AppointmentDate is null)
+        ValidateAllProperties();
+        if (HasErrors)
+            return;
+
+        var location = SelectedLocation!;
+        var worker = SelectedWorker!;
+        var service = SelectedService!;
+        var date = AppointmentDate!.Value.Date;
+
+        if (date < DateTime.Today)
         {
-            ErrorMessage = "Оберіть салон, майстра, послугу та дату.";
+            ErrorMessage = "Оберіть сьогоднішню або майбутню дату.";
             return;
         }
 
-
-        if (SelectedWorker.SalonId != SelectedLocation.Id)
+        if (worker.SalonId != location.Id || !worker.ServicesId.Contains(service.Id))
         {
-            ErrorMessage = "Обраний майстер не працює у вибраному салоні.";
+            ErrorMessage = "Обраний майстер не працює для вибраного салону або з послугою.";
             return;
         }
 
-        if (!SelectedWorker.ServicesId.Contains(SelectedService.Id))
-        {
-            ErrorMessage = "Обраний майстер не надає цю послугу.";
-            return;
-        }
-
-        if (!TimeOnly.TryParseExact(StartTime, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time))
-        {
-            ErrorMessage = "Вкажіть час у форматі HH:mm, наприклад 09:30.";
-            return;
-        }
-
-        var startDateTime = AppointmentDate.Value.Date.Add(time.ToTimeSpan());
+        var time = TimeOnly.ParseExact(StartTime, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None);
+        var startDateTime = date.Add(time.ToTimeSpan());
         if (startDateTime <= DateTime.Now)
         {
             ErrorMessage = "Оберіть час у майбутньому.";
             return;
         }
 
-        var endDateTime = startDateTime.Add(SelectedService.Duration.ToTimeSpan());
+        var endDateTime = startDateTime.Add(service.Duration.ToTimeSpan());
+
         IsBusy = true;
         try
         {
-            if (await _appointmentRepository.IsWorkerBusyAsync(
-                    SelectedWorker.Id,
-                    startDateTime,
-                    endDateTime,
-                    cancellationToken))
+            if (await _appointmentRepository.IsWorkerBusyAsync(worker.Id, startDateTime, endDateTime, cancellationToken))
             {
                 ErrorMessage = "Цей час зайнятий. Оберіть інший час.";
                 return;
@@ -227,9 +262,10 @@ public partial class BookAppointmentViewModel : ObservableObject
             var appointment = Appointment.CreateBooked(
                 _customerId.Value,
                 startDateTime,
-                SelectedService.Id,
-                SelectedWorker.Id,
-                SelectedService.Price);
+                service.Id,
+                worker.Id,
+                service.Price);
+
             _appointmentRepository.Add(appointment);
             await _appointmentRepository.SaveChangesAsync(cancellationToken);
 
@@ -248,6 +284,4 @@ public partial class BookAppointmentViewModel : ObservableObject
             IsBusy = false;
         }
     }
-
-
 }

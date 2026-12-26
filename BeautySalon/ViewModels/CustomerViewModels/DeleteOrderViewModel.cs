@@ -20,9 +20,12 @@ public partial class DeleteOrderViewModel : ObservableObject
     public IAsyncRelayCommand LoadCommand { get; }
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CancelCommand))]
     private CustomerAppointmentRow? _selectedAppointment;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsReady))]
+    [NotifyCanExecuteChangedFor(nameof(CancelCommand))]
     private bool _isBusy;
 
     [ObservableProperty]
@@ -32,23 +35,13 @@ public partial class DeleteOrderViewModel : ObservableObject
     private string? _successMessage;
 
     public bool IsReady => !IsBusy;
-    public IAsyncRelayCommand CancelCommand { get; }
 
     public DeleteOrderViewModel(IAppointmentRepository appointmentRepository, ISessionGuard sessionGuard)
     {
         _appointmentRepository = appointmentRepository;
         _sessionGuard = sessionGuard;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
-        CancelCommand = new AsyncRelayCommand(CancelAsync, CanCancel);
     }
-
-    partial void OnIsBusyChanged(bool value)
-    {
-        OnPropertyChanged(nameof(IsReady));
-        CancelCommand.NotifyCanExecuteChanged();
-    }
-
-    partial void OnSelectedAppointmentChanged(CustomerAppointmentRow? value) => CancelCommand.NotifyCanExecuteChanged();
 
     private bool CanCancel() => !IsBusy && SelectedAppointment is not null;
 
@@ -81,6 +74,7 @@ public partial class DeleteOrderViewModel : ObservableObject
         }
     }
 
+    [RelayCommand(CanExecute = nameof(CanCancel))]
     private async Task CancelAsync(CancellationToken cancellationToken)
     {
         ErrorMessage = null;

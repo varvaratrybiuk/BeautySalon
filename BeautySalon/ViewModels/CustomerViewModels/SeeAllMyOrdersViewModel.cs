@@ -35,12 +35,12 @@ public partial class SeeAllMyOrdersViewModel : ObservableObject
 
     public ObservableCollection<CustomerAppointmentRow> Appointments { get; } = [];
     public IAsyncRelayCommand LoadCommand { get; }
-    public IRelayCommand ShowAllCommand { get; }
 
     [ObservableProperty]
     private DateTime? _selectedDate;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsReady))]
     private bool _isBusy;
 
     [ObservableProperty]
@@ -53,10 +53,8 @@ public partial class SeeAllMyOrdersViewModel : ObservableObject
         _appointmentRepository = appointmentRepository;
         _sessionGuard = sessionGuard;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
-        ShowAllCommand = new RelayCommand(ShowAll);
     }
 
-    partial void OnIsBusyChanged(bool value) => OnPropertyChanged(nameof(IsReady));
 
     partial void OnSelectedDateChanged(DateTime? value) => ApplyDateFilter();
 
@@ -86,6 +84,7 @@ public partial class SeeAllMyOrdersViewModel : ObservableObject
         }
     }
 
+    [RelayCommand]
     private void ShowAll() => SelectedDate = null;
 
     private void ApplyDateFilter()

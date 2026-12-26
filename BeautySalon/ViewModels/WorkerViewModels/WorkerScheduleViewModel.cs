@@ -36,17 +36,18 @@ public partial class WorkerScheduleViewModel : ObservableObject
 
     public ObservableCollection<WorkerAppointmentRow> Appointments { get; } = [];
     public IAsyncRelayCommand LoadCommand { get; }
-    public IRelayCommand ShowAllCommand { get; }
-    public IAsyncRelayCommand CompleteCommand { get; }
+
 
     [ObservableProperty]
-    
     private DateTime? _selectedDate;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CompleteCommand))]
     private WorkerAppointmentRow? _selectedAppointment;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsReady))]
+    [NotifyCanExecuteChangedFor(nameof(CompleteCommand))]
     private bool _isBusy;
 
     [ObservableProperty]
@@ -62,18 +63,10 @@ public partial class WorkerScheduleViewModel : ObservableObject
         _appointmentRepository = appointmentRepository;
         _sessionGuard = sessionGuard;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
-        ShowAllCommand = new RelayCommand(() => SelectedDate = null);
-        CompleteCommand = new AsyncRelayCommand(CompleteAsync, CanComplete);
     }
 
-    partial void OnIsBusyChanged(bool value)
-    {
-        OnPropertyChanged(nameof(IsReady));
-        CompleteCommand.NotifyCanExecuteChanged();
-    }
 
     partial void OnSelectedDateChanged(DateTime? value) => ApplyDateFilter();
-    partial void OnSelectedAppointmentChanged(WorkerAppointmentRow? value) => CompleteCommand.NotifyCanExecuteChanged();
 
     private bool CanComplete() => !IsBusy
         && SelectedAppointment is { Status: AppointmentStatus.Booked, StartTime: var startTime }
@@ -110,6 +103,10 @@ public partial class WorkerScheduleViewModel : ObservableObject
         }
     }
 
+    [RelayCommand]
+    public void ShowAll() => SelectedDate = null;
+
+    [RelayCommand(CanExecute = nameof(CanComplete))]
     private async Task CompleteAsync(CancellationToken cancellationToken)
     {
         ErrorMessage = null;

@@ -73,7 +73,7 @@ namespace BeautySalon
             services.AddScoped<ManagerUpdatePriceViewModel>();
             services.AddScoped<ManagerWindowViewModel>();
 
-            services.AddSingleton<INavigator<GreetingViewModel>>(sp =>
+            services.AddScoped<INavigator<GreetingViewModel>>(sp =>
                  new NavigationService<GreetingViewModel>(
                      sp.GetRequiredService<NavigationStore>(),
                      () => sp.GetRequiredService<GreetingViewModel>()

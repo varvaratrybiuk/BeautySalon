@@ -36,7 +36,7 @@
                   SelectedItem="{Binding SelectedService, Mode=TwoWay, ValidatesOnNotifyDataErrors=True}"
                   IsEnabled="{Binding IsReady}"
                   Height="32"/>
-                <TextBlock Text="{Binding [SelectedService]}"/>
+                <TextBlock Text="{Binding [SelectedService]}" Foreground="Firebrick" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
             </StackPanel>
 
             <TextBlock Grid.Row="2" Grid.Column="0" Text="Телефон клієнта" VerticalAlignment="Center" Margin="5"/>
@@ -45,7 +45,7 @@
                  IsEnabled="{Binding IsReady}"
                  MaxLength="50"
                  Padding="8"/>
-                <TextBlock Text="{Binding [CustomerPhoneNumber]}"/>
+                <TextBlock Text="{Binding [CustomerPhoneNumber]}" Foreground="Firebrick" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
             </StackPanel>
 
             <TextBlock Grid.Row="3" Grid.Column="0" Text="Дата" VerticalAlignment="Top" Margin="5"/>
@@ -54,7 +54,7 @@
                   DisplayDateStart="{Binding Today, Mode=OneWay}"
                   IsEnabled="{Binding IsReady}"
                   HorizontalAlignment="Left"/>
-                <TextBlock Text="{Binding [AppointmentDate]}"/>
+                <TextBlock Text="{Binding [AppointmentDate]}" Foreground="Firebrick" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
             </StackPanel>
 
             <TextBlock Grid.Row="4" Grid.Column="0" Text="Час (HH:mm)" VerticalAlignment="Center" Margin="5"/>
@@ -64,7 +64,7 @@
                  MaxLength="5"
                  Padding="8"
                  ToolTip="Наприклад, 09:30"/>
-                <TextBlock Text="{Binding [StartTime]}"/>
+                <TextBlock Text="{Binding [StartTime]}" Foreground="Firebrick" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
             </StackPanel>
 
             <TextBlock Grid.Row="5" Grid.ColumnSpan="2" Text="{Binding ErrorMessage}" Foreground="Firebrick" TextWrapping="Wrap" Margin="5"/>
