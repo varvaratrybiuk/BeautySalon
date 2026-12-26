@@ -32,6 +32,14 @@ namespace BeautySalon.Guards
                 unauthorizedMessage ?? "Увійдіть як працівник, щоб виконати цю дію.",
                 missingProfileMessage ?? "Для цього облікового запису не знайдено активний профіль працівника.");
 
+        public SessionGuardResult<AuthenticatedUser> EnsureManager(string? unauthorizedMessage = null)
+        {
+            var user = currentUserStore.User;
+            return user is { Role: UserRole.Manager }
+                ? SessionGuardResult<AuthenticatedUser>.Success(user)
+                : SessionGuardResult<AuthenticatedUser>.Fail(unauthorizedMessage ?? "Увійдіть як менеджер, щоб виконати цю дію.");
+        }
+
         private async Task<SessionGuardResult<TProfile>> EnsureRoleProfileAsync<TProfile>(
             UserRole requiredRole,
             Func<int, Task<TProfile?>> loadProfileAsync,

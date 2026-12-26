@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 
 namespace BeautySalon.Attributes
 {
+    [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
     public partial class StrongPasswordAttribute : ValidationAttribute
     {
         public StrongPasswordAttribute()

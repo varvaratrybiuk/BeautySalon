@@ -35,6 +35,27 @@ public sealed class SalonWorkerRepository(ApplicationConfig dbContext)
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<SalonWorker>> GetActiveForManagerAsync(CancellationToken cancellationToken = default)
+    {
+        return await dbContext.SalonWorkers
+            .AsNoTracking()
+            .Include(worker => worker.User)
+            .Include(worker => worker.Location)
+            .Where(worker => worker.IsActive && worker.User.Role == UserRole.Worker)
+            .OrderBy(worker => worker.User.LastName)
+            .ThenBy(worker => worker.User.FirstName)
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<SalonWorker?> GetTrackedByIdAsync(int workerId, CancellationToken cancellationToken = default)
+    {
+        return dbContext.SalonWorkers
+            .Include(worker => worker.User)
+            .SingleOrDefaultAsync(
+                worker => worker.Id == workerId && worker.IsActive && worker.User.Role == UserRole.Worker,
+                cancellationToken);
+    }
+
     public async Task<IReadOnlyList<SalonWorker>> GetActiveBySalonAsync(
         int salonId,
         CancellationToken cancellationToken = default)

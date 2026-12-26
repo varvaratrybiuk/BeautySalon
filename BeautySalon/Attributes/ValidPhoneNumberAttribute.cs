@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace BeautySalon.Attributes
 {
+    [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
     public partial class ValidPhoneNumberAttribute : ValidationAttribute
     {
         [GeneratedRegex(@"^(?:\+?380\d{9}|0\d{9})$", RegexOptions.CultureInvariant)]

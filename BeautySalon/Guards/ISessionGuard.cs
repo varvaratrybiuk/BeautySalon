@@ -19,5 +19,8 @@ namespace BeautySalon.Guards
             string? unauthorizedMessage = null,
             string? missingProfileMessage = null,
             CancellationToken cancellationToken = default);
+
+        SessionGuardResult<BeautySalon.Stores.AuthenticatedUser> EnsureManager(
+            string? unauthorizedMessage = null);
     }
 }

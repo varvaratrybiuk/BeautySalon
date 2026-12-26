@@ -35,6 +35,16 @@ public sealed class AppointmentRepository(ApplicationConfig dbContext) : Generic
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<Appointment>> GetAllForManagerAsync(CancellationToken cancellationToken = default)
+    {
+        return await WithDetails(dbContext.Orders.AsNoTracking())
+            .Include(appointment => appointment.AppointmentServices)
+                .ThenInclude(item => item.SalonWorker)
+                    .ThenInclude(worker => worker.Location)
+            .OrderByDescending(appointment => appointment.StartTime)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<bool> CancelBookedForCustomerAsync(
         int appointmentId,
         int customerId,

@@ -5,6 +5,7 @@ using BeautySalon.ViewModels;
 using BeautySalon.ViewModels.AuthViewModels;
 using BeautySalon.ViewModels.CustomerViewModels;
 using BeautySalon.ViewModels.WorkerViewModels;
+using BeautySalon.ViewModels.ManagerViewModels;
 using BeautySalonDB;
 using BeautySalonDB.Models;
 using BeautySalonDB.Repositories;
@@ -65,6 +66,12 @@ namespace BeautySalon
             services.AddScoped<WorkerAddAppointmentViewModel>();
             services.AddScoped<WorkerStatisticViewModel>();
             services.AddScoped<WorkerWindowViewModel>();
+            services.AddScoped<ManagerAddWorkerViewModel>();
+            services.AddScoped<ManagerStatisticsViewModel>();
+            services.AddScoped<ManagerUpdateWorkerViewModel>();
+            services.AddScoped<ManagerDeleteWorkerViewModel>();
+            services.AddScoped<ManagerUpdatePriceViewModel>();
+            services.AddScoped<ManagerWindowViewModel>();
 
             services.AddSingleton<INavigator<GreetingViewModel>>(sp =>
                  new NavigationService<GreetingViewModel>(
@@ -87,6 +94,11 @@ namespace BeautySalon
                 new NavigationService<WorkerWindowViewModel>(
                     serviceProvider.GetRequiredService<NavigationStore>(),
                     serviceProvider.GetRequiredService<WorkerWindowViewModel>));
+
+            services.AddScoped<INavigator<ManagerWindowViewModel>>(serviceProvider =>
+                new NavigationService<ManagerWindowViewModel>(
+                    serviceProvider.GetRequiredService<NavigationStore>(),
+                    serviceProvider.GetRequiredService<ManagerWindowViewModel>));
 
             _serviceProvider = services.BuildServiceProvider();
         }

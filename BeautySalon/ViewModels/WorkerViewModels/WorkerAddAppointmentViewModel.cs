@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 using System.Data.Common;
 using System.Globalization;
 
@@ -23,15 +24,25 @@ public partial class WorkerAddAppointmentViewModel : ObservableValidator
     public IAsyncRelayCommand LoadCommand { get; }
 
     [ObservableProperty]
+    [NotifyDataErrorInfo]
+    [Required(ErrorMessage = "Оберіть послугу.")]
     private Service? _selectedService;
 
     [ObservableProperty]
+    [NotifyDataErrorInfo]
+    [Required(ErrorMessage = "Вкажіть телефон клієнта.")]
+    [ValidPhoneNumber]
     private string _customerPhoneNumber = string.Empty;
 
     [ObservableProperty]
+    [NotifyDataErrorInfo]
+    [Required(ErrorMessage = "Оберіть дату.")]
     private DateTime? _appointmentDate = DateTime.Today;
 
     [ObservableProperty]
+    [NotifyDataErrorInfo]
+    [Required(ErrorMessage = "Вкажіть час.")]
+    [TimeFormat("HH:mm", ErrorMessage = "Вкажіть час у форматі HH:mm, наприклад 09:30.")]
     private string _startTime = "09:00";
 
     [ObservableProperty]
@@ -47,6 +58,8 @@ public partial class WorkerAddAppointmentViewModel : ObservableValidator
     public bool IsReady => !IsBusy;
     public DateTime Today => DateTime.Today;
 
+    private bool _suppressMessageReset;
+
     public WorkerAddAppointmentViewModel(
         IUserRepository userRepository,
         IAppointmentRepository appointmentRepository,
@@ -56,12 +69,19 @@ public partial class WorkerAddAppointmentViewModel : ObservableValidator
         _appointmentRepository = appointmentRepository;
         _sessionGuard = sessionGuard;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
+
+        ErrorsChanged += (_, _) => OnPropertyChanged("Item[]");
     }
 
+    public string? this[string propertyName] =>
+        GetErrors(propertyName).FirstOrDefault()?.ErrorMessage;
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+
+        if (_suppressMessageReset)
+            return;
 
         if (e.PropertyName is not (
             nameof(ErrorMessage) or
@@ -92,7 +112,17 @@ public partial class WorkerAddAppointmentViewModel : ObservableValidator
 
             foreach (var service in session.Profile!.Services.OrderBy(service => service.Name))
                 Services.Add(service);
-            SelectedService = Services.FirstOrDefault();
+
+            _suppressMessageReset = true;
+            try
+            {
+                SelectedService = Services.FirstOrDefault();
+                ClearErrors();
+            }
+            finally
+            {
+                _suppressMessageReset = false;
+            }
         }
         catch (DbException)
         {
@@ -107,20 +137,17 @@ public partial class WorkerAddAppointmentViewModel : ObservableValidator
     [RelayCommand]
     private async Task SubmitAsync(CancellationToken cancellationToken)
     {
-
         ErrorMessage = null;
         SuccessMessage = null;
 
         if (IsBusy)
             return;
 
-        if (SelectedService is null || AppointmentDate is null || string.IsNullOrWhiteSpace(CustomerPhoneNumber))
-        {
-            ErrorMessage = "Оберіть послугу, вкажіть телефон клієнта, дату та час.";
+        ValidateAllProperties();
+        if (HasErrors)
             return;
-        }
 
-        if (AppointmentDate.Value.Date < DateTime.Today)
+        if (AppointmentDate!.Value.Date < DateTime.Today)
         {
             ErrorMessage = "Оберіть сьогоднішню або майбутню дату.";
             return;
@@ -132,12 +159,7 @@ public partial class WorkerAddAppointmentViewModel : ObservableValidator
             return;
         }
 
-        if (!TimeOnly.TryParseExact(StartTime, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time))
-        {
-            ErrorMessage = "Вкажіть час у форматі HH:mm, наприклад 09:30.";
-            return;
-        }
-
+        var time = TimeOnly.ParseExact(StartTime, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None);
         var startTime = AppointmentDate.Value.Date.Add(time.ToTimeSpan());
         if (startTime <= DateTime.Now)
         {
@@ -156,7 +178,7 @@ public partial class WorkerAddAppointmentViewModel : ObservableValidator
             }
 
             var worker = session.Profile!;
-            var service = worker.Services.SingleOrDefault(item => item.Id == SelectedService.Id);
+            var service = worker.Services.SingleOrDefault(item => item.Id == SelectedService!.Id);
             if (service is null)
             {
                 ErrorMessage = "Обрана послуга більше не надається цим працівником. Оновіть список послуг.";
@@ -179,8 +201,18 @@ public partial class WorkerAddAppointmentViewModel : ObservableValidator
 
             _appointmentRepository.Add(Appointment.CreateBooked(customer.Id, startTime, service.Id, worker.Id, service.Price));
             await _appointmentRepository.SaveChangesAsync(cancellationToken);
-            SuccessMessage = "Запис успішно створено.";
-            CustomerPhoneNumber = string.Empty;
+
+            _suppressMessageReset = true;
+            try
+            {
+                CustomerPhoneNumber = string.Empty;
+                ClearErrors(nameof(CustomerPhoneNumber));
+                SuccessMessage = "Запис успішно створено.";
+            }
+            finally
+            {
+                _suppressMessageReset = false;
+            }
         }
         catch (DbUpdateException)
         {

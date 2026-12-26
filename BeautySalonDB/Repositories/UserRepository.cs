@@ -19,7 +19,8 @@ namespace BeautySalonDB.Repositories
                 .AsNoTracking()
                 .SingleOrDefaultAsync(
                     user => user.PhoneNumber == phoneNumber
-                        && ((user.SalonWorker != null && user.SalonWorker.IsActive)
+                        && (user.Role == BeautySalonDB.Enum.UserRole.Manager
+                            || (user.SalonWorker != null && user.SalonWorker.IsActive)
                             || (user.Customer != null && user.Customer.IsActive)),
                     cancellationToken);
         }
@@ -32,6 +33,16 @@ namespace BeautySalonDB.Repositories
                         && user.Customer != null
                         && user.Customer.IsActive,
                     cancellationToken);
+        }
+
+        public Task<bool> IsPhoneNumberInUseAsync(
+            string phoneNumber,
+            int? exceptUserId = null,
+            CancellationToken cancellationToken = default)
+        {
+            return dbContext.Users.AnyAsync(
+                user => user.PhoneNumber == phoneNumber && user.Id != exceptUserId,
+                cancellationToken);
         }
     }
 }

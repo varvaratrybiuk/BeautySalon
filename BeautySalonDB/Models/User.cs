@@ -18,10 +18,10 @@ namespace BeautySalonDB.Models
         public string? PasswordHash { get; private set; }
         public UserRole Role { get; private set; }
 
-        public SalonWorker? SalonWorker { get; }
+        public SalonWorker? SalonWorker { get; private set; }
         public Customer? Customer { get; private set; }
 
-        private User() { }  
+        private User() { }
 
         public static User CreateCustomer(string firstName, string lastName, string phoneNumber, DateTime? birthDate)
         {
@@ -38,7 +38,26 @@ namespace BeautySalonDB.Models
             return user;
         }
 
-       
+        public static User CreateWorker(
+            string firstName,
+            string lastName,
+            string phoneNumber,
+            DateTime birthDate,
+            int salonId,
+            string position,
+            IEnumerable<Service> services)
+        {
+            var user = new User
+            {
+                FirstName = firstName,
+                LastName = lastName,
+                PhoneNumber = phoneNumber,
+                BirthDate = birthDate,
+                Role = UserRole.Worker
+            };
+            user.SalonWorker = SalonWorker.CreateForUser(user, salonId, position, services);
+            return user;
+        }
 
         public void UpdateProfile(string firstName, string lastName, string phoneNumber, DateTime birthDate)
         {

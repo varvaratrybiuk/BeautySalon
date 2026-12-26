@@ -40,6 +40,7 @@ public partial class WorkerScheduleViewModel : ObservableObject
     public IAsyncRelayCommand CompleteCommand { get; }
 
     [ObservableProperty]
+    
     private DateTime? _selectedDate;
 
     [ObservableProperty]

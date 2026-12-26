@@ -6,8 +6,10 @@
         xmlns:vms="clr-namespace:BeautySalon.ViewModels.AuthViewModels"
         xmlns:customerVms="clr-namespace:BeautySalon.ViewModels.CustomerViewModels"
         xmlns:workerVms="clr-namespace:BeautySalon.ViewModels.WorkerViewModels"
+        xmlns:managerVms="clr-namespace:BeautySalon.ViewModels.ManagerViewModels"
         xmlns:views="clr-namespace:BeautySalon"
         xmlns:customerViews="clr-namespace:BeautySalon.Customer"
+        xmlns:managerViews="clr-namespace:BeautySalon.Manager"
         mc:Ignorable="d"
         Title="Салон краси" SizeToContent="WidthAndHeight" HorizontalAlignment="Center" WindowStyle="None" WindowStartupLocation="CenterScreen">
     <Window.Resources>
@@ -32,6 +34,9 @@
             </DataTemplate>
             <DataTemplate DataType="{x:Type workerVms:WorkerWindowViewModel}">
                 <views:WorkerWindow />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type managerVms:ManagerWindowViewModel}">
+                <managerViews:ManagerWindow />
             </DataTemplate>
         </Grid.Resources>
 

@@ -26,15 +26,47 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
+
             <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="Створити запис для клієнта" FontSize="22" FontWeight="SemiBold" Margin="5"/>
+
             <TextBlock Grid.Row="1" Grid.Column="0" Text="Послуга" VerticalAlignment="Center" Margin="5"/>
-            <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Services}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedService, Mode=TwoWay}" IsEnabled="{Binding IsReady}" Margin="5" Height="32"/>
+            <StackPanel Grid.Row="1" Grid.Column="1" Margin="5">
+                <ComboBox ItemsSource="{Binding Services}"
+                  DisplayMemberPath="Name"
+                  SelectedItem="{Binding SelectedService, Mode=TwoWay, ValidatesOnNotifyDataErrors=True}"
+                  IsEnabled="{Binding IsReady}"
+                  Height="32"/>
+                <TextBlock Text="{Binding [SelectedService]}"/>
+            </StackPanel>
+
             <TextBlock Grid.Row="2" Grid.Column="0" Text="Телефон клієнта" VerticalAlignment="Center" Margin="5"/>
-            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding CustomerPhoneNumber, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsReady}" MaxLength="50" Margin="5" Padding="8"/>
+            <StackPanel Grid.Row="2" Grid.Column="1" Margin="5">
+                <TextBox Text="{Binding CustomerPhoneNumber, UpdateSourceTrigger=LostFocus, ValidatesOnNotifyDataErrors=True}"
+                 IsEnabled="{Binding IsReady}"
+                 MaxLength="50"
+                 Padding="8"/>
+                <TextBlock Text="{Binding [CustomerPhoneNumber]}"/>
+            </StackPanel>
+
             <TextBlock Grid.Row="3" Grid.Column="0" Text="Дата" VerticalAlignment="Top" Margin="5"/>
-            <Calendar Grid.Row="3" Grid.Column="1" SelectedDate="{Binding AppointmentDate, Mode=TwoWay}" DisplayDateStart="{Binding Today, Mode=OneWay}" IsEnabled="{Binding IsReady}" HorizontalAlignment="Left" Margin="5"/>
+            <StackPanel Grid.Row="3" Grid.Column="1" Margin="5">
+                <Calendar SelectedDate="{Binding AppointmentDate, Mode=TwoWay, ValidatesOnNotifyDataErrors=True}"
+                  DisplayDateStart="{Binding Today, Mode=OneWay}"
+                  IsEnabled="{Binding IsReady}"
+                  HorizontalAlignment="Left"/>
+                <TextBlock Text="{Binding [AppointmentDate]}"/>
+            </StackPanel>
+
             <TextBlock Grid.Row="4" Grid.Column="0" Text="Час (HH:mm)" VerticalAlignment="Center" Margin="5"/>
-            <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding StartTime, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsReady}" MaxLength="5" Margin="5" Padding="8" ToolTip="Наприклад, 09:30"/>
+            <StackPanel Grid.Row="4" Grid.Column="1" Margin="5">
+                <TextBox Text="{Binding StartTime, UpdateSourceTrigger=LostFocus, ValidatesOnNotifyDataErrors=True}"
+                 IsEnabled="{Binding IsReady}"
+                 MaxLength="5"
+                 Padding="8"
+                 ToolTip="Наприклад, 09:30"/>
+                <TextBlock Text="{Binding [StartTime]}"/>
+            </StackPanel>
+
             <TextBlock Grid.Row="5" Grid.ColumnSpan="2" Text="{Binding ErrorMessage}" Foreground="Firebrick" TextWrapping="Wrap" Margin="5"/>
             <TextBlock Grid.Row="6" Grid.ColumnSpan="2" Text="{Binding SuccessMessage}" Foreground="Green" TextWrapping="Wrap" Margin="5"/>
             <Button Grid.Row="7" Grid.ColumnSpan="2" Content="Створити запис" Command="{Binding SubmitCommand}" IsEnabled="{Binding IsReady}" Height="36" Margin="5"/>
