@@ -18,7 +18,7 @@ namespace BeautySalonDB.Models
         public string? PasswordHash { get; private set; }
         public UserRole Role { get; private set; }
 
-        public SalonWorker? SalonWorker { get; private set; }
+        public SalonWorker? SalonWorker { get; }
         public Customer? Customer { get; private set; }
 
         private User() { }  

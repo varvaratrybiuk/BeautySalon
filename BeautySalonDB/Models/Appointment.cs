@@ -55,5 +55,13 @@ namespace BeautySalonDB.Models
 
             Status = AppointmentStatus.Cancelled;
         }
+
+        public void Complete()
+        {
+            if (Status != AppointmentStatus.Booked)
+                throw new InvalidOperationException("Лише запланований запис можна позначити виконаним.");
+
+            Status = AppointmentStatus.Completed;
+        }
     }
 }

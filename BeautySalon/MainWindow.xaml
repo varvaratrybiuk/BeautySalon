@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vms="clr-namespace:BeautySalon.ViewModels.AuthViewModels"
         xmlns:customerVms="clr-namespace:BeautySalon.ViewModels.CustomerViewModels"
+        xmlns:workerVms="clr-namespace:BeautySalon.ViewModels.WorkerViewModels"
         xmlns:views="clr-namespace:BeautySalon"
         xmlns:customerViews="clr-namespace:BeautySalon.Customer"
         mc:Ignorable="d"
@@ -28,6 +29,9 @@
             </DataTemplate>
             <DataTemplate DataType="{x:Type customerVms:CustomerWindowViewModel}">
                 <customerViews:CustomerWindow />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type workerVms:WorkerWindowViewModel}">
+                <views:WorkerWindow />
             </DataTemplate>
         </Grid.Resources>
 

@@ -10,7 +10,7 @@ namespace BeautySalonDB.Models
     public class AppointmentService
     {
         public int ServiceId { get; private set; }
-        public int AppointmentId { get; private set; }
+        public int AppointmentId { get; }
         public int SalonWorkerId { get; private set; }
         public decimal Price { get; private set; }
         public Appointment Appointment { get; private set; } = null!;

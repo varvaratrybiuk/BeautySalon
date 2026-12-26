@@ -25,6 +25,16 @@ public sealed class AppointmentRepository(ApplicationConfig dbContext) : Generic
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<Appointment>> GetForWorkerAsync(
+        int workerId,
+        CancellationToken cancellationToken = default)
+    {
+        return await WithDetails(dbContext.Orders.AsNoTracking())
+            .Where(appointment => appointment.AppointmentServices.Any(item => item.SalonWorkerId == workerId))
+            .OrderByDescending(appointment => appointment.StartTime)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<bool> CancelBookedForCustomerAsync(
         int appointmentId,
         int customerId,
@@ -41,6 +51,26 @@ public sealed class AppointmentRepository(ApplicationConfig dbContext) : Generic
             return false;
 
         appointment.Cancel();
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    public async Task<bool> CompleteBookedForWorkerAsync(
+        int appointmentId,
+        int workerId,
+        CancellationToken cancellationToken = default)
+    {
+        var appointment = await dbContext.Orders.SingleOrDefaultAsync(
+            item => item.Id == appointmentId
+                && item.Status == AppointmentStatus.Booked
+                && item.StartTime <= DateTime.Now
+                && item.AppointmentServices.Any(link => link.SalonWorkerId == workerId),
+            cancellationToken);
+
+        if (appointment is null)
+            return false;
+
+        appointment.Complete();
         await dbContext.SaveChangesAsync(cancellationToken);
         return true;
     }
@@ -97,6 +127,7 @@ public sealed class AppointmentRepository(ApplicationConfig dbContext) : Generic
     {
         return query
             .Include(appointment => appointment.Customer)
+                .ThenInclude(customer => customer.User)
             .Include(appointment => appointment.AppointmentServices)
                 .ThenInclude(link => link.Service)
             .Include(appointment => appointment.AppointmentServices)

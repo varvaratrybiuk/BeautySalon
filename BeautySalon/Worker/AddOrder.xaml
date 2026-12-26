@@ -1,64 +1,43 @@
 ﻿<UserControl x:Class="BeautySalon.Worker.AddOrder"
-      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-      xmlns:local="clr-namespace:BeautySalon.Worker"
-      mc:Ignorable="d" 
-      d:DesignHeight="300" d:DesignWidth="500" Background="White">
-    <UserControl.Resources>
-        <Style TargetType="Border">
-            <Setter Property="BorderBrush" Value="LightBlue"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="5"/>
-        </Style>
-        <Style TargetType="Button">
-            <Setter Property="Background" Value="LightBlue"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="FontWeight" Value="DemiBold"/>
-        </Style>
-        <Style TargetType="TextBox">
-            <Setter Property="Height" Value="20"/>
-            <Setter Property="Width" Value="120"/>
-            <Setter Property="VerticalAlignment" Value="Top"/>
-        </Style>
-        <Style TargetType="TextBlock" x:Key="inf">
-            <Setter Property="Margin" Value="0, 0, 5, 0"/>
-            <Setter Property="VerticalAlignment" Value="Top"/>
-            <Setter Property="HorizontalAlignment" Value="Right"/>
-        </Style>
-    </UserControl.Resources>
-    <Border>
-        <Grid>
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d" d:DesignHeight="450" d:DesignWidth="700" Background="White">
+    <b:Interaction.Triggers>
+        <b:EventTrigger EventName="Loaded">
+            <b:InvokeCommandAction Command="{Binding LoadCommand}"/>
+        </b:EventTrigger>
+    </b:Interaction.Triggers>
+    <Border Padding="24" Margin="20">
+        <Grid MaxWidth="600">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="20"/>
-                <ColumnDefinition Width="auto"/>
-                <ColumnDefinition Width="auto"/>
-                <ColumnDefinition Width="auto"/>
+                <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="20"/>
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
-                <RowDefinition Height="20"/>
-                <RowDefinition Height="auto"/>
-                <RowDefinition Height="auto"/>
-                <RowDefinition Height="auto"/>
-                <RowDefinition Height="auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="20"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <TextBlock Grid.Row="1"  Margin="5" Grid.Column="1" Text="Процедура:"/>
-            <ComboBox  x:Name="ServiceCombo" Grid.Row="1" Width="120" Height ="20" Grid.Column="1" Grid.ColumnSpan="2" HorizontalAlignment="Left" Margin="5"/>
-            <TextBlock Grid.Row="2"   Grid.Column="1" Style="{StaticResource inf}" Text="Ім'я:"/>
-            <TextBox x:Name="cname" Grid.Row="2" Grid.Column="2"/>
-            <TextBlock Grid.Row="3" Style="{StaticResource inf}" Grid.Column="1"  Text="Прізвище:"/>
-            <TextBox x:Name="clastname" Grid.Row="3" Grid.Column="2"/>
-            <TextBlock Grid.Row="4" Style="{StaticResource inf}" Grid.Column="1" Text="Номер телефону:"/>
-            <TextBox x:Name="cphone" Grid.Row="4" Grid.Column="2"/>
-            <Calendar x:Name="proceduradate" Grid.Row="1" HorizontalAlignment="Right" Grid.RowSpan="3" Grid.Column="4" Margin="5" Loaded="proceduradate_Loaded"/>
-            <TextBlock Grid.Row="4"  Grid.Column="3" Text="Час:" Margin="5"/>
-            <TextBox x:Name="timebox" Grid.Row="4" Grid.Column="4"  HorizontalAlignment="Left" Margin="15,5,5,5"/>
-            <Button x:Name="Submit" Content="Зробити замовлення" Grid.Column="1" Grid.Row="5" Grid.ColumnSpan="4" Height="25"  Width="150" Click="Submit_Click"/>
+            <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="Створити запис для клієнта" FontSize="22" FontWeight="SemiBold" Margin="5"/>
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Послуга" VerticalAlignment="Center" Margin="5"/>
+            <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Services}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedService, Mode=TwoWay}" IsEnabled="{Binding IsReady}" Margin="5" Height="32"/>
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Телефон клієнта" VerticalAlignment="Center" Margin="5"/>
+            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding CustomerPhoneNumber, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsReady}" MaxLength="50" Margin="5" Padding="8"/>
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Дата" VerticalAlignment="Top" Margin="5"/>
+            <Calendar Grid.Row="3" Grid.Column="1" SelectedDate="{Binding AppointmentDate, Mode=TwoWay}" DisplayDateStart="{Binding Today, Mode=OneWay}" IsEnabled="{Binding IsReady}" HorizontalAlignment="Left" Margin="5"/>
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="Час (HH:mm)" VerticalAlignment="Center" Margin="5"/>
+            <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding StartTime, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsReady}" MaxLength="5" Margin="5" Padding="8" ToolTip="Наприклад, 09:30"/>
+            <TextBlock Grid.Row="5" Grid.ColumnSpan="2" Text="{Binding ErrorMessage}" Foreground="Firebrick" TextWrapping="Wrap" Margin="5"/>
+            <TextBlock Grid.Row="6" Grid.ColumnSpan="2" Text="{Binding SuccessMessage}" Foreground="Green" TextWrapping="Wrap" Margin="5"/>
+            <Button Grid.Row="7" Grid.ColumnSpan="2" Content="Створити запис" Command="{Binding SubmitCommand}" IsEnabled="{Binding IsReady}" Height="36" Margin="5"/>
         </Grid>
     </Border>
 </UserControl>
