@@ -1,9 +1,7 @@
-using BeautySalon.Guards;
+using BeautySalon.Services;
 using BeautySalonDB.Models;
-using BeautySalonDB.Repositories.Interfaces;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.EntityFrameworkCore;
 using System.Collections.ObjectModel;
 using System.Data.Common;
 
@@ -16,14 +14,10 @@ public enum ManagerStatisticsCategory
 }
 
 public sealed record ManagerStatisticsOption(int Id, string Name);
-public sealed record ManagerCustomerStatisticsRow(string ServiceName, string WorkerName, DateTime StartTime, decimal Price);
 
 public partial class ManagerStatisticsViewModel : ObservableObject
 {
-    private readonly ISalonLocationRepository _locationRepository;
-    private readonly ICustomerRepository _customerRepository;
-    private readonly IAppointmentRepository _appointmentRepository;
-    private readonly ISessionGuard _sessionGuard;
+    private readonly ISalonManagementService _salonManagementService;
     private IReadOnlyList<Appointment> _appointments = [];
     private IReadOnlyList<SalonLocation> _locations = [];
     private IReadOnlyList<BeautySalonDB.Models.Customer> _customers = [];
@@ -51,16 +45,9 @@ public partial class ManagerStatisticsViewModel : ObservableObject
 
     public bool IsReady => !IsBusy;
 
-    public ManagerStatisticsViewModel(
-        ISalonLocationRepository locationRepository,
-        ICustomerRepository customerRepository,
-        IAppointmentRepository appointmentRepository,
-        ISessionGuard sessionGuard)
+    public ManagerStatisticsViewModel(ISalonManagementService salonManagementService)
     {
-        _locationRepository = locationRepository;
-        _customerRepository = customerRepository;
-        _appointmentRepository = appointmentRepository;
-        _sessionGuard = sessionGuard;
+        _salonManagementService = salonManagementService;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
     }
     partial void OnSelectedCategoryChanged(ManagerStatisticsCategory value) => LoadOptions();
@@ -72,16 +59,16 @@ public partial class ManagerStatisticsViewModel : ObservableObject
         ErrorMessage = null;
         try
         {
-            var manager = _sessionGuard.EnsureManager();
-            if (!manager.IsSuccess)
+            var result = await _salonManagementService.GetStatisticsDataAsync(cancellationToken);
+            if (!result.IsSuccess)
             {
-                ErrorMessage = manager.ErrorMessage;
+                ErrorMessage = result.Error!.Message;
                 return;
             }
 
-            _appointments = await _appointmentRepository.GetAllForManagerAsync(cancellationToken);
-            _locations = await _locationRepository.GetActiveAsync(cancellationToken);
-            _customers = await _customerRepository.GetActiveAsync(cancellationToken);
+            _appointments = result.Value.Appointments;
+            _locations = result.Value.Locations;
+            _customers = result.Value.Customers;
             LoadOptions();
         }
         catch (DbException)
@@ -124,6 +111,7 @@ public partial class ManagerStatisticsViewModel : ObservableObject
             .SelectMany(appointment => appointment.AppointmentServices.Select(item => new
             {
                 appointment.StartTime,
+                appointment.Status,
                 appointment.CustomerId,
                 item.SalonWorker.SalonId,
                 ServiceName = item.Service.Name,
@@ -137,7 +125,7 @@ public partial class ManagerStatisticsViewModel : ObservableObject
 
         var selectedRecords = records.OrderByDescending(record => record.StartTime).ToArray();
         foreach (var record in selectedRecords)
-            Rows.Add(new ManagerCustomerStatisticsRow(record.ServiceName, record.WorkerName, record.StartTime, record.Price));
+            Rows.Add(new ManagerCustomerStatisticsRow(record.ServiceName, record.WorkerName, record.StartTime, record.Price, record.Status));
 
         if (selectedRecords.Length > 0)
             AveragePrice = selectedRecords.Average(record => record.Price);

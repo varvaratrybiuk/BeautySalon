@@ -5,21 +5,16 @@ using BeautySalon.ViewModels.CustomerViewModels;
 using BeautySalon.ViewModels.WorkerViewModels;
 using BeautySalon.ViewModels.ManagerViewModels;
 using BeautySalonDB.Enum;
-using BeautySalonDB.Models;
-using BeautySalonDB.Repositories.Interfaces;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.AspNetCore.Identity;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
+using BeautySalon.Services;
 
 namespace BeautySalon.ViewModels.AuthViewModels
 {
     public partial class LoginViewModel : ObservableValidator
     {
-        private readonly IUserRepository _userRepository;
-        private readonly IPasswordHasher<User> _userPasswordHasher;
-        private readonly CurrentUserStore _store;
         private readonly INavigator<CustomerWindowViewModel> _customerWindowNavigator;
         private readonly INavigator<WorkerWindowViewModel> _workerWindowNavigator;
         private readonly INavigator<ManagerWindowViewModel> _managerWindowNavigator;
@@ -41,17 +36,15 @@ namespace BeautySalon.ViewModels.AuthViewModels
         [ObservableProperty]
         private string? _errorMessage;
 
+        private readonly IAuthenticationService _authenticationService;
+
         public LoginViewModel(
-            IUserRepository userRepository,
-            IPasswordHasher<User> userPasswordHasher,
-            CurrentUserStore store,
+            IAuthenticationService authenticationService,
             INavigator<CustomerWindowViewModel> customerWindowNavigator,
             INavigator<WorkerWindowViewModel> workerWindowNavigator,
             INavigator<ManagerWindowViewModel> managerWindowNavigator)
         {
-            _userRepository = userRepository;
-            _userPasswordHasher = userPasswordHasher;
-            _store = store;
+            _authenticationService = authenticationService;
             _customerWindowNavigator = customerWindowNavigator;
             _workerWindowNavigator = workerWindowNavigator;
             _managerWindowNavigator = managerWindowNavigator;
@@ -76,25 +69,31 @@ namespace BeautySalon.ViewModels.AuthViewModels
             ErrorMessage = null;
             ValidateAllProperties();
 
-            if (HasErrors || !ValidPhoneNumberAttribute.TryNormalizePhoneNumber(PhoneNumber, out var phoneNumber))
+            if (HasErrors)
                 return;
 
-            var user = await _userRepository.GetActiveByPhoneNumberAsync(phoneNumber, cancellationToken);
-            if (user is null
-                || user.PasswordHash is null
-                || _userPasswordHasher.VerifyHashedPassword(user, user.PasswordHash, Password) == PasswordVerificationResult.Failed)
+            var result = await _authenticationService.LoginAsync(PhoneNumber, Password, cancellationToken);
+            if (!result.IsSuccess)
             {
-                ErrorMessage = "Неправильний номер телефону або пароль.";
+                ErrorMessage = result.Error.Message;
                 return;
             }
 
-            _store.SignIn(new AuthenticatedUser(user.Id, user.ToString(), user.Role));
-            if (user.Role == UserRole.Customer)
-                _customerWindowNavigator.Navigate();
-            else if (user.Role == UserRole.Worker)
-                _workerWindowNavigator.Navigate();
-            else if (user.Role == UserRole.Manager)
-                _managerWindowNavigator.Navigate();
+            var user = result.Value;
+
+            switch (user.Role)
+            {
+                case UserRole.Customer:
+                    _customerWindowNavigator.Navigate();
+                    break;
+                case UserRole.Worker:
+                    _workerWindowNavigator.Navigate();
+                    break;
+                case UserRole.Manager:
+                    _managerWindowNavigator.Navigate();
+                    break;
+            }
+
         }
     }
 }

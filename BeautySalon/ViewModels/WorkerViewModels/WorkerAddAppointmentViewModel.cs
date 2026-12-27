@@ -1,8 +1,6 @@
 using BeautySalon.Attributes;
-using BeautySalon.Guards;
-using BeautySalonDB.Enum;
+using BeautySalon.Services;
 using BeautySalonDB.Models;
-using BeautySalonDB.Repositories.Interfaces;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
@@ -16,9 +14,7 @@ namespace BeautySalon.ViewModels.WorkerViewModels;
 
 public partial class WorkerAddAppointmentViewModel : ObservableValidator
 {
-    private readonly IUserRepository _userRepository;
-    private readonly IAppointmentRepository _appointmentRepository;
-    private readonly ISessionGuard _sessionGuard;
+    private readonly IAppointmentService _appointmentService;
 
     public ObservableCollection<Service> Services { get; } = [];
     public IAsyncRelayCommand LoadCommand { get; }
@@ -60,14 +56,9 @@ public partial class WorkerAddAppointmentViewModel : ObservableValidator
 
     private bool _suppressMessageReset;
 
-    public WorkerAddAppointmentViewModel(
-        IUserRepository userRepository,
-        IAppointmentRepository appointmentRepository,
-        ISessionGuard sessionGuard)
+    public WorkerAddAppointmentViewModel(IAppointmentService appointmentService)
     {
-        _userRepository = userRepository;
-        _appointmentRepository = appointmentRepository;
-        _sessionGuard = sessionGuard;
+        _appointmentService = appointmentService;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
 
         ErrorsChanged += (_, _) => OnPropertyChanged("Item[]");
@@ -103,14 +94,14 @@ public partial class WorkerAddAppointmentViewModel : ObservableValidator
         Services.Clear();
         try
         {
-            var session = await _sessionGuard.EnsureWorkerAsync(cancellationToken: cancellationToken);
-            if (!session.IsSuccess)
+            var result = await _appointmentService.GetWorkerServicesAsync(cancellationToken);
+            if (!result.IsSuccess)
             {
-                ErrorMessage = session.ErrorMessage;
+                ErrorMessage = result.Error!.Message;
                 return;
             }
 
-            foreach (var service in session.Profile!.Services.OrderBy(service => service.Name))
+            foreach (var service in result.Value)
                 Services.Add(service);
 
             _suppressMessageReset = true;
@@ -153,12 +144,6 @@ public partial class WorkerAddAppointmentViewModel : ObservableValidator
             return;
         }
 
-        if (!ValidPhoneNumberAttribute.TryNormalizePhoneNumber(CustomerPhoneNumber, out var phoneNumber))
-        {
-            ErrorMessage = "Введіть коректний номер телефону клієнта.";
-            return;
-        }
-
         var time = TimeOnly.ParseExact(StartTime, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None);
         var startTime = AppointmentDate.Value.Date.Add(time.ToTimeSpan());
         if (startTime <= DateTime.Now)
@@ -170,37 +155,16 @@ public partial class WorkerAddAppointmentViewModel : ObservableValidator
         IsBusy = true;
         try
         {
-            var session = await _sessionGuard.EnsureWorkerAsync(cancellationToken: cancellationToken);
-            if (!session.IsSuccess)
+            var result = await _appointmentService.BookForWorkerAsync(
+                CustomerPhoneNumber,
+                SelectedService!.Id,
+                startTime,
+                cancellationToken);
+            if (!result.IsSuccess)
             {
-                ErrorMessage = session.ErrorMessage;
+                ErrorMessage = result.Error!.Message;
                 return;
             }
-
-            var worker = session.Profile!;
-            var service = worker.Services.SingleOrDefault(item => item.Id == SelectedService!.Id);
-            if (service is null)
-            {
-                ErrorMessage = "Обрана послуга більше не надається цим працівником. Оновіть список послуг.";
-                return;
-            }
-
-            var user = await _userRepository.GetActiveByPhoneNumberAsync(phoneNumber, cancellationToken);
-            if (user?.Customer is not { IsActive: true } customer || user.Role != UserRole.Customer)
-            {
-                ErrorMessage = "Активного клієнта з таким номером телефону не знайдено.";
-                return;
-            }
-
-            var endTime = startTime.Add(service.Duration.ToTimeSpan());
-            if (await _appointmentRepository.IsWorkerBusyAsync(worker.Id, startTime, endTime, cancellationToken))
-            {
-                ErrorMessage = "Цей час зайнятий. Оберіть інший час.";
-                return;
-            }
-
-            _appointmentRepository.Add(Appointment.CreateBooked(customer.Id, startTime, service.Id, worker.Id, service.Price));
-            await _appointmentRepository.SaveChangesAsync(cancellationToken);
 
             _suppressMessageReset = true;
             try

@@ -1,7 +1,7 @@
 using BeautySalon.Guards;
+using BeautySalon.Services;
 using BeautySalonDB.Enum;
 using BeautySalonDB.Models;
-using BeautySalonDB.Repositories.Interfaces;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
@@ -9,27 +9,9 @@ using System.Data.Common;
 
 namespace BeautySalon.ViewModels.WorkerViewModels;
 
-public sealed record WorkerStatisticRow(
-    int AppointmentId,
-    int ServiceId,
-    DateTime StartTime,
-    string ServiceName,
-    string CustomerName,
-    decimal Price,
-    AppointmentStatus Status)
-{
-    public string StatusText => Status switch
-    {
-        AppointmentStatus.Booked => "Заплановано",
-        AppointmentStatus.Completed => "Виконано",
-        AppointmentStatus.Cancelled => "Скасовано",
-        _ => Status.ToString()
-    };
-}
-
 public partial class WorkerStatisticViewModel : ObservableObject
 {
-    private readonly IAppointmentRepository _appointmentRepository;
+    private readonly IAppointmentService _appointmentService;
     private readonly ISessionGuard _sessionGuard;
     private int? _workerId;
     private IReadOnlyList<Appointment> _appointments = [];
@@ -55,9 +37,9 @@ public partial class WorkerStatisticViewModel : ObservableObject
     private int _appointmentCount;
     public bool IsReady => !IsBusy;
 
-    public WorkerStatisticViewModel(IAppointmentRepository appointmentRepository, ISessionGuard sessionGuard)
+    public WorkerStatisticViewModel(IAppointmentService appointmentService, ISessionGuard sessionGuard)
     {
-        _appointmentRepository = appointmentRepository;
+        _appointmentService = appointmentService;
         _sessionGuard = sessionGuard;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
     }
@@ -86,10 +68,25 @@ public partial class WorkerStatisticViewModel : ObservableObject
 
             var worker = session.Profile!;
             _workerId = worker.Id;
-            foreach (var service in worker.Services.OrderBy(service => service.Name))
+
+            var servicesResult = await _appointmentService.GetWorkerServicesAsync(cancellationToken);
+            if (!servicesResult.IsSuccess)
+            {
+                ErrorMessage = servicesResult.Error!.Message;
+                return;
+            }
+
+            foreach (var service in servicesResult.Value)
                 Services.Add(service);
 
-            _appointments = await _appointmentRepository.GetForWorkerAsync(worker.Id, cancellationToken);
+            var appointmentsResult = await _appointmentService.GetWorkerAppointmentsAsync(cancellationToken);
+            if (!appointmentsResult.IsSuccess)
+            {
+                ErrorMessage = appointmentsResult.Error!.Message;
+                return;
+            }
+
+            _appointments = appointmentsResult.Value;
             ApplyFilter();
         }
         catch (DbException)

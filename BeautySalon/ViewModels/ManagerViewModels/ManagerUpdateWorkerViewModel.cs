@@ -1,7 +1,6 @@
 using BeautySalon.Attributes;
-using BeautySalon.Guards;
+using BeautySalon.Services;
 using BeautySalonDB.Models;
-using BeautySalonDB.Repositories.Interfaces;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
@@ -14,9 +13,7 @@ namespace BeautySalon.ViewModels.ManagerViewModels;
 
 public partial class ManagerUpdateWorkerViewModel : ObservableValidator
 {
-    private readonly IUserRepository _userRepository;
-    private readonly ISalonWorkerRepository _workerRepository;
-    private readonly ISessionGuard _sessionGuard;
+    private readonly IStaffManagementService _staffService;
 
     public ObservableCollection<SalonWorker> Workers { get; } = [];
     public IAsyncRelayCommand LoadCommand { get; }
@@ -47,6 +44,7 @@ public partial class ManagerUpdateWorkerViewModel : ObservableValidator
     [ObservableProperty]
     [NotifyDataErrorInfo]
     [Required(ErrorMessage = "Вкажіть дату народження.")]
+    [BirthDate]
     private DateTime? _birthDate;
 
     [ObservableProperty]
@@ -64,14 +62,9 @@ public partial class ManagerUpdateWorkerViewModel : ObservableValidator
 
     private bool _suppressMessageReset;
 
-    public ManagerUpdateWorkerViewModel(
-        IUserRepository userRepository,
-        ISalonWorkerRepository workerRepository,
-        ISessionGuard sessionGuard)
+    public ManagerUpdateWorkerViewModel(IStaffManagementService staffService)
     {
-        _userRepository = userRepository;
-        _workerRepository = workerRepository;
-        _sessionGuard = sessionGuard;
+        _staffService = staffService;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
 
         ErrorsChanged += (_, _) => OnPropertyChanged("Item[]");
@@ -125,21 +118,19 @@ public partial class ManagerUpdateWorkerViewModel : ObservableValidator
         ErrorMessage = null;
         try
         {
-            var manager = _sessionGuard.EnsureManager();
-            if (!manager.IsSuccess)
+            var result = await _staffService.GetWorkersAsync(cancellationToken);
+            if (!result.IsSuccess)
             {
                 Workers.Clear();
-                ErrorMessage = manager.ErrorMessage;
+                ErrorMessage = result.Error!.Message;
                 return;
             }
-
-            var workers = await _workerRepository.GetActiveForManagerAsync(cancellationToken);
 
             _suppressMessageReset = true;
             try
             {
                 Workers.Clear();
-                foreach (var worker in workers)
+                foreach (var worker in result.Value)
                     Workers.Add(worker);
                 SelectedWorker = Workers.FirstOrDefault();
                 ClearErrors();
@@ -165,54 +156,26 @@ public partial class ManagerUpdateWorkerViewModel : ObservableValidator
         ErrorMessage = null;
         SuccessMessage = null;
 
-        var manager = _sessionGuard.EnsureManager();
-        if (!manager.IsSuccess)
-        {
-            ErrorMessage = manager.ErrorMessage;
-            return;
-        }
-
         ValidateAllProperties();
         if (HasErrors)
             return;
 
-        if (BirthDate!.Value.Date > DateTime.Today)
-        {
-            ErrorMessage = "Дата народження не може бути в майбутньому.";
-            return;
-        }
-
-        if (!ValidPhoneNumberAttribute.TryNormalizePhoneNumber(PhoneNumber, out var normalizedPhoneNumber))
-        {
-            ErrorMessage = "Введіть коректний номер телефону.";
-            return;
-        }
-
         IsBusy = true;
         try
         {
-            if (await _userRepository.IsPhoneNumberInUseAsync(
-                    normalizedPhoneNumber,
-                    SelectedWorker!.UserId,
-                    cancellationToken))
+            var result = await _staffService.UpdateWorkerAsync(
+                new UpdateWorkerRequest(
+                    SelectedWorker!.Id,
+                    FirstName,
+                    LastName,
+                    PhoneNumber,
+                    BirthDate!.Value),
+                cancellationToken);
+            if (!result.IsSuccess)
             {
-                ErrorMessage = "Обліковий запис із цим номером телефону вже існує.";
+                ErrorMessage = result.Error!.Message;
                 return;
             }
-
-            var trackedWorker = await _workerRepository.GetTrackedByIdAsync(SelectedWorker.Id, cancellationToken);
-            if (trackedWorker is null)
-            {
-                ErrorMessage = "Працівника не знайдено або він уже неактивний.";
-                return;
-            }
-
-            trackedWorker.User.UpdateProfile(
-                FirstName.Trim(),
-                LastName.Trim(),
-                normalizedPhoneNumber,
-                BirthDate.Value);
-            await _workerRepository.SaveChangesAsync(cancellationToken);
 
             await LoadAsync(cancellationToken);
 

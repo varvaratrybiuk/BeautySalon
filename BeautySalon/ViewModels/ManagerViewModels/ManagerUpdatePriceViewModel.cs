@@ -1,7 +1,6 @@
 using BeautySalon.Attributes;
-using BeautySalon.Guards;
+using BeautySalon.Services;
 using BeautySalonDB.Models;
-using BeautySalonDB.Repositories.Interfaces;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
@@ -15,8 +14,7 @@ namespace BeautySalon.ViewModels.ManagerViewModels;
 
 public partial class ManagerUpdatePriceViewModel : ObservableValidator
 {
-    private readonly IServiceRepository _serviceRepository;
-    private readonly ISessionGuard _sessionGuard;
+    private readonly ISalonManagementService _salonManagementService;
 
     public ObservableCollection<Service> Services { get; } = [];
     public IAsyncRelayCommand LoadCommand { get; }
@@ -27,7 +25,7 @@ public partial class ManagerUpdatePriceViewModel : ObservableValidator
     [ObservableProperty]
     [NotifyDataErrorInfo]
     [Required(ErrorMessage = "Вкажіть відсоток.")]
-    [PercentageRange(-100, 1000, ErrorMessage = "Вкажіть відсоток від -100 до 1000.")]
+    [PercentageRange(-100, 100, ErrorMessage = "Вкажіть відсоток від -100 до 100.")]
     private string _percentage = string.Empty;
 
     [ObservableProperty]
@@ -47,10 +45,9 @@ public partial class ManagerUpdatePriceViewModel : ObservableValidator
 
     private bool _suppressMessageReset;
 
-    public ManagerUpdatePriceViewModel(IServiceRepository serviceRepository, ISessionGuard sessionGuard)
+    public ManagerUpdatePriceViewModel(ISalonManagementService salonManagementService)
     {
-        _serviceRepository = serviceRepository;
-        _sessionGuard = sessionGuard;
+        _salonManagementService = salonManagementService;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
 
         ErrorsChanged += (_, _) => OnPropertyChanged("Item[]");
@@ -85,13 +82,6 @@ public partial class ManagerUpdatePriceViewModel : ObservableValidator
         ErrorMessage = null;
         try
         {
-            var manager = _sessionGuard.EnsureManager();
-            if (!manager.IsSuccess)
-            {
-                ErrorMessage = manager.ErrorMessage;
-                return;
-            }
-
             await RefreshServicesAsync(cancellationToken);
             ClearErrors();
         }
@@ -111,13 +101,6 @@ public partial class ManagerUpdatePriceViewModel : ObservableValidator
         ErrorMessage = null;
         SuccessMessage = null;
 
-        var manager = _sessionGuard.EnsureManager();
-        if (!manager.IsSuccess)
-        {
-            ErrorMessage = manager.ErrorMessage;
-            return;
-        }
-
         ValidateAllProperties();
         if (HasErrors)
             return;
@@ -133,30 +116,17 @@ public partial class ManagerUpdatePriceViewModel : ObservableValidator
         IsBusy = true;
         try
         {
-            var trackedServices = await _serviceRepository.GetTrackedActiveAsync(cancellationToken);
-            var servicesToUpdate = ApplyToAll
-                ? trackedServices
-                : trackedServices.Where(service => service.Id == SelectedService!.Id).ToArray();
-            if (servicesToUpdate.Count == 0)
+            var result = await _salonManagementService.UpdatePricesAsync(
+                percentage,
+                ApplyToAll ? null : SelectedService!.Id,
+                cancellationToken);
+            if (!result.IsSuccess)
             {
-                ErrorMessage = "Не знайдено активних послуг для оновлення.";
+                ErrorMessage = result.Error!.Message;
                 return;
             }
 
-            var updatedPrices = servicesToUpdate
-                .Select(service => (Service: service, Price: decimal.Round(service.Price * (1 + percentage / 100), 2)))
-                .ToArray();
-            if (updatedPrices.Any(item => item.Price < 0))
-            {
-                ErrorMessage = "Результат зміни не може бути від'ємною ціною.";
-                return;
-            }
-
-            foreach (var item in updatedPrices)
-                item.Service.UpdatePrice(item.Price);
-
-            await _serviceRepository.SaveChangesAsync(cancellationToken);
-            SuccessMessage = $"Ціни оновлено для {servicesToUpdate.Count} послуг.";
+            SuccessMessage = $"Ціни оновлено для {result.Value} послуг.";
             await RefreshServicesAsync(cancellationToken);
         }
         catch (ArgumentOutOfRangeException)
@@ -179,8 +149,14 @@ public partial class ManagerUpdatePriceViewModel : ObservableValidator
 
     private async Task RefreshServicesAsync(CancellationToken cancellationToken)
     {
-        var services = await _serviceRepository.GetActiveAsync(cancellationToken);
+        var result = await _salonManagementService.GetActiveServicesAsync(cancellationToken);
+        if (!result.IsSuccess)
+        {
+            ErrorMessage = result.Error!.Message;
+            return;
+        }
 
+        var services = result.Value;
         _suppressMessageReset = true;
         try
         {

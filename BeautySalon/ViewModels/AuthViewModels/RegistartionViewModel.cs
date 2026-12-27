@@ -1,16 +1,14 @@
 ﻿using BeautySalon.Attributes;
 using BeautySalon.Navigation;
-using BeautySalonDB.Models;
-using BeautySalonDB.Repositories.Interfaces;
+using BeautySalon.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 
 namespace BeautySalon.ViewModels.AuthViewModels
 {
-    using BeautySalonDB.Repositories;
-    using System.ComponentModel;
 
     public partial class RegistrationViewModel : ObservableValidator
     {
@@ -33,6 +31,7 @@ namespace BeautySalon.ViewModels.AuthViewModels
         [ObservableProperty]
         [NotifyDataErrorInfo]
         [Required(ErrorMessage = "Вкажіть дату народження.")]
+        [BirthDate]
         private DateTime? _birthDate;
 
         [ObservableProperty]
@@ -47,17 +46,15 @@ namespace BeautySalon.ViewModels.AuthViewModels
         [ObservableProperty]
         private string? _errorMessage;
 
-        private readonly IUserRepository _userRepository;
-        private readonly IPasswordHasher<User> _userPasswordHasher;
+        private readonly IAuthenticationService _authenticationService;
         private readonly INavigator<LoginViewModel> _navigator;
 
         public RegistrationViewModel(
-            IUserRepository userRepository,
-            IPasswordHasher<User> userPasswordHasher,
+            IAuthenticationService authenticationService,
             INavigator<LoginViewModel> navigator)
         {
-            _userRepository = userRepository;
-            _userPasswordHasher = userPasswordHasher;
+
+            _authenticationService = authenticationService;
             _navigator = navigator;
 
             ErrorsChanged += (_, _) => OnPropertyChanged("Item[]");
@@ -79,36 +76,30 @@ namespace BeautySalon.ViewModels.AuthViewModels
             ErrorMessage = null;
             ValidateAllProperties();
 
-            if (HasErrors || !ValidPhoneNumberAttribute.TryNormalizePhoneNumber(PhoneNumber, out var phoneNumber))
+            if (HasErrors)
                 return;
 
-            if (!BirthDate.HasValue)
-                return;
-
-            var existingUser = await _userRepository.GetActiveByPhoneNumberAsync(phoneNumber, cancellationToken);
-            if (existingUser is not null)
-            {
-                ErrorMessage = "Обліковий запис із цим номером телефону вже існує.";
-                return;
-            }
-
-            var user = User.CreateCustomer(
+            var request = new RegisterCustomerRequest(
                 FirstName.Trim(),
                 LastName.Trim(),
-                phoneNumber,
-                BirthDate.Value);
-
-            user.SetPasswordHash(_userPasswordHasher.HashPassword(user, Password));
-
+                PhoneNumber,
+                BirthDate!.Value,
+                Password);
             try
             {
-                _userRepository.Add(user);
-                await _userRepository.SaveChangesAsync(cancellationToken);
+                var result = await _authenticationService.RegisterCustomerAsync(request, cancellationToken);
+                if (!result.IsSuccess)
+                {
+
+                    ErrorMessage = result.Error.Message;
+                    return;
+                }
                 _navigator.Navigate();
             }
-            catch (Microsoft.EntityFrameworkCore.DbUpdateException)
+            catch (DbUpdateException)
             {
-                ErrorMessage = "Не вдалося створити обліковий запис. Перевірте дані та спробуйте ще раз.";
+                ErrorMessage = "Не вдалося зареєструвати користувача. Cпробуйте ще раз.";
+                return;
             }
         }
     }

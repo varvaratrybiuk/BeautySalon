@@ -1,9 +1,6 @@
 ﻿using BeautySalon.Attributes;
-using BeautySalon.Guards;
-using BeautySalon.Stores;
-using BeautySalonDB.Enum;
+using BeautySalon.Services;
 using BeautySalonDB.Models;
-using BeautySalonDB.Repositories.Interfaces;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
@@ -20,14 +17,8 @@ public sealed record SalonWorkerOption(int Id, int SalonId, string FullName, str
 
 public partial class BookAppointmentViewModel : ObservableValidator
 {
-    private readonly ISalonLocationRepository _locationRepository;
-    private readonly ISalonWorkerRepository _workerRepository;
-    private readonly IServiceRepository _serviceRepository;
-    private readonly IAppointmentRepository _appointmentRepository;
-    private readonly ISessionGuard _sessionGuard;
-
+    private readonly IAppointmentService _appointmentService;
     private IReadOnlyList<SalonWorkerOption> _allWorkers = [];
-    private int? _customerId;
     private bool _suppressMessageReset;
 
     public ObservableCollection<SalonLocationOption> Locations { get; } = [];
@@ -62,7 +53,6 @@ public partial class BookAppointmentViewModel : ObservableValidator
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsReady))]
-    [NotifyPropertyChangedFor(nameof(LoadingMessage))]
     private bool _isBusy;
 
     [ObservableProperty]
@@ -72,22 +62,12 @@ public partial class BookAppointmentViewModel : ObservableValidator
     private string? _successMessage;
 
     public bool IsReady => !IsBusy;
-    public string LoadingMessage => IsBusy ? "Завантаження..." : string.Empty;
     public DateTime Today => DateTime.Today;
     public IAsyncRelayCommand LoadCommand { get; }
 
-    public BookAppointmentViewModel(
-        ISalonLocationRepository locationRepository,
-        ISalonWorkerRepository workerRepository,
-        IServiceRepository serviceRepository,
-        IAppointmentRepository appointmentRepository,
-        ISessionGuard sessionGuard)
+    public BookAppointmentViewModel(IAppointmentService appointmentService)
     {
-        _locationRepository = locationRepository;
-        _workerRepository = workerRepository;
-        _serviceRepository = serviceRepository;
-        _appointmentRepository = appointmentRepository;
-        _sessionGuard = sessionGuard;
+        _appointmentService = appointmentService;
         LoadCommand = new AsyncRelayCommand(LoadOptionsAsync);
 
         ErrorsChanged += (_, _) => OnPropertyChanged("Item[]");
@@ -108,7 +88,6 @@ public partial class BookAppointmentViewModel : ObservableValidator
             nameof(SuccessMessage) or
             nameof(IsBusy) or
             nameof(IsReady) or
-            nameof(LoadingMessage) or
             nameof(HasErrors) or
             "Item[]"))
         {
@@ -155,33 +134,26 @@ public partial class BookAppointmentViewModel : ObservableValidator
 
         try
         {
-            var session = await _sessionGuard.EnsureCustomerAsync(cancellationToken: cancellationToken);
-            if (!session.IsSuccess)
+            var result = await _appointmentService.GetCustomerBookingOptionsAsync(cancellationToken);
+            if (!result.IsSuccess)
             {
-                ErrorMessage = session.ErrorMessage;
+                ErrorMessage = result.Error.Message;
                 return;
             }
 
-            _customerId = session.Profile!.Id;
-
-            var locations = await _locationRepository.GetActiveAsync(cancellationToken);
-            var services = await _serviceRepository.GetActiveAsync(cancellationToken);
-            var workers = await _workerRepository.GetActiveAsync(cancellationToken);
-
-            foreach (var location in locations)
+            foreach (var location in result.Value.Locations)
                 Locations.Add(new SalonLocationOption(location.Id, $"{location.City}, {location.StreetName}"));
 
-            foreach (var service in services)
+            foreach (var service in result.Value.Services)
                 Services.Add(service);
 
-            _allWorkers = workers
+            _allWorkers = [.. result.Value.Workers
                 .Select(worker => new SalonWorkerOption(
                     worker.Id,
                     worker.SalonId,
                     worker.User.ToString(),
                     worker.Position,
-                    [.. worker.Services.Select(s => s.Id)]))
-                .ToArray();
+                    [.. worker.Services.Select(s => s.Id)]))];
 
             _suppressMessageReset = true;
             try
@@ -213,12 +185,6 @@ public partial class BookAppointmentViewModel : ObservableValidator
         if (IsBusy)
             return;
 
-        if (_customerId is null)
-        {
-            ErrorMessage = "Не вдалося визначити клієнта. Перезайдіть у застосунок.";
-            return;
-        }
-
         ValidateAllProperties();
         if (HasErrors)
             return;
@@ -234,12 +200,6 @@ public partial class BookAppointmentViewModel : ObservableValidator
             return;
         }
 
-        if (worker.SalonId != location.Id || !worker.ServicesId.Contains(service.Id))
-        {
-            ErrorMessage = "Обраний майстер не працює для вибраного салону або з послугою.";
-            return;
-        }
-
         var time = TimeOnly.ParseExact(StartTime, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None);
         var startDateTime = date.Add(time.ToTimeSpan());
         if (startDateTime <= DateTime.Now)
@@ -248,26 +208,20 @@ public partial class BookAppointmentViewModel : ObservableValidator
             return;
         }
 
-        var endDateTime = startDateTime.Add(service.Duration.ToTimeSpan());
-
         IsBusy = true;
         try
         {
-            if (await _appointmentRepository.IsWorkerBusyAsync(worker.Id, startDateTime, endDateTime, cancellationToken))
+            var result = await _appointmentService.BookForCustomerAsync(
+                location.Id,
+                worker.Id,
+                service.Id,
+                startDateTime,
+                cancellationToken);
+            if (!result.IsSuccess)
             {
-                ErrorMessage = "Цей час зайнятий. Оберіть інший час.";
+                ErrorMessage = result.Error.Message;
                 return;
             }
-
-            var appointment = Appointment.CreateBooked(
-                _customerId.Value,
-                startDateTime,
-                service.Id,
-                worker.Id,
-                service.Price);
-
-            _appointmentRepository.Add(appointment);
-            await _appointmentRepository.SaveChangesAsync(cancellationToken);
 
             SuccessMessage = "Запис успішно створено.";
         }

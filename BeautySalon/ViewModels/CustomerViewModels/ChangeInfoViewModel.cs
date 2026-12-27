@@ -1,8 +1,5 @@
 using BeautySalon.Attributes;
-using BeautySalon.Guards;
-using BeautySalon.Stores;
-using BeautySalonDB.Models;
-using BeautySalonDB.Repositories.Interfaces;
+using BeautySalon.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
@@ -14,9 +11,7 @@ namespace BeautySalon.ViewModels.CustomerViewModels;
 
 public partial class ChangeInfoViewModel : ObservableValidator
 {
-    private readonly IUserRepository _userRepository;
-    private readonly ISessionGuard _sessionGuard;
-    private readonly CurrentUserStore _currentUserStore;
+    private readonly ICustomerService _customerService;
 
     [ObservableProperty]
     [NotifyDataErrorInfo]
@@ -39,6 +34,7 @@ public partial class ChangeInfoViewModel : ObservableValidator
     [ObservableProperty]
     [NotifyDataErrorInfo]
     [Required(ErrorMessage = "Вкажіть дату народження.")]
+    [BirthDate]
     private DateTime? _birthDate;
 
     [ObservableProperty]
@@ -54,14 +50,9 @@ public partial class ChangeInfoViewModel : ObservableValidator
     public bool IsReady => !IsBusy;
     public IAsyncRelayCommand LoadCommand { get; }
 
-    public ChangeInfoViewModel(
-        IUserRepository userRepository,
-        ISessionGuard sessionGuard,
-        CurrentUserStore currentUserStore)
+    public ChangeInfoViewModel(ICustomerService customerService)
     {
-        _userRepository = userRepository;
-        _sessionGuard = sessionGuard;
-        _currentUserStore = currentUserStore;
+        _customerService = customerService;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
 
         ErrorsChanged += (_, _) => OnPropertyChanged("Item[]");
@@ -95,22 +86,14 @@ public partial class ChangeInfoViewModel : ObservableValidator
 
         try
         {
-            var session = await _sessionGuard.EnsureCustomerAsync(cancellationToken: cancellationToken);
-            if (!session.IsSuccess)
+            var profile = await _customerService.GetCurrentProfileAsync(cancellationToken);
+            if (!profile.IsSuccess)
             {
-                ErrorMessage = session.ErrorMessage;
+                ErrorMessage = profile.Error!.Message;
                 return;
             }
 
-            var user = await _userRepository.GetActiveCustomerByUserIdAsync(
-                session.Profile!.UserId,
-                cancellationToken);
-            if (user is null)
-            {
-                ErrorMessage = "Не вдалося завантажити дані профілю клієнта.";
-                return;
-            }
-
+            var user = profile.Value;
             FirstName = user.FirstName;
             LastName = user.LastName;
             PhoneNumber = user.PhoneNumber;
@@ -140,12 +123,6 @@ public partial class ChangeInfoViewModel : ObservableValidator
         if (HasErrors)
             return;
 
-        if (BirthDate!.Value.Date > DateTime.Today)
-        {
-            ErrorMessage = "Дата народження не може бути в майбутньому.";
-            return;
-        }
-
         if (!ValidPhoneNumberAttribute.TryNormalizePhoneNumber(PhoneNumber, out var normalizedPhoneNumber))
         {
             ErrorMessage = "Введіть коректний номер телефону.";
@@ -155,35 +132,15 @@ public partial class ChangeInfoViewModel : ObservableValidator
         IsBusy = true;
         try
         {
-            var session = await _sessionGuard.EnsureCustomerAsync(cancellationToken: cancellationToken);
-            if (!session.IsSuccess)
-            {
-                ErrorMessage = session.ErrorMessage;
-                return;
-            }
-
-            var user = await _userRepository.GetActiveCustomerByUserIdAsync(
-                session.Profile!.UserId,
+            var result = await _customerService.UpdateCurrentProfileAsync(
+                new UpdateCustomerProfileRequest(FirstName, LastName, normalizedPhoneNumber, BirthDate.Value),
                 cancellationToken);
-            if (user is null)
+            if (!result.IsSuccess)
             {
-                ErrorMessage = "Не вдалося знайти активний профіль клієнта.";
+                ErrorMessage = result.Error!.Message;
                 return;
             }
 
-            var existingUser = await _userRepository.GetActiveByPhoneNumberAsync(
-                normalizedPhoneNumber,
-                cancellationToken);
-            if (existingUser is not null && existingUser.Id != user.Id)
-            {
-                ErrorMessage = "Обліковий запис із цим номером телефону вже існує.";
-                return;
-            }
-
-            user.UpdateProfile(FirstName.Trim(), LastName.Trim(), normalizedPhoneNumber, BirthDate.Value);
-            await _userRepository.SaveChangesAsync(cancellationToken);
-
-            _currentUserStore.SignIn(new AuthenticatedUser(user.Id, user.ToString(), user.Role));
             SuccessMessage = "Дані профілю успішно оновлено.";
         }
         catch (DbUpdateException)

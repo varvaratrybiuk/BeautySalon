@@ -1,5 +1,6 @@
 ﻿using BeautySalon.Guards;
 using BeautySalon.Navigation;
+using BeautySalon.Services;
 using BeautySalon.Stores;
 using BeautySalon.ViewModels;
 using BeautySalon.ViewModels.AuthViewModels;
@@ -50,6 +51,11 @@ namespace BeautySalon
             services.AddScoped<IAppointmentRepository, AppointmentRepository>();
             services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
             services.AddScoped<ISessionGuard, SessionGuard>();
+            services.AddScoped<IAuthenticationService, AuthenticationService>();
+            services.AddScoped<IAppointmentService, BeautySalon.Services.AppointmentService>();
+            services.AddScoped<ICustomerService, CustomerService>();
+            services.AddScoped<IStaffManagementService, StaffManagementService>();
+            services.AddScoped<ISalonManagementService, SalonManagementService>();
             services.AddSingleton<CurrentUserStore>();
             services.AddSingleton<NavigationStore>();
 
@@ -100,19 +106,24 @@ namespace BeautySalon
                     serviceProvider.GetRequiredService<NavigationStore>(),
                     serviceProvider.GetRequiredService<ManagerWindowViewModel>));
 
-            _serviceProvider = services.BuildServiceProvider();
+            _serviceProvider = services.BuildServiceProvider(new ServiceProviderOptions
+            {
+                ValidateScopes = true,
+                ValidateOnBuild = true
+            });
         }
 
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
             _applicationScope = _serviceProvider.CreateScope();
+            var scopedProvider = _applicationScope.ServiceProvider;
 
-            _ = _serviceProvider.GetRequiredService<NavigationStore>();
-            var starter = _serviceProvider.GetRequiredService<INavigator<GreetingViewModel>>();
+            _ = scopedProvider.GetRequiredService<NavigationStore>();
+            var starter = scopedProvider.GetRequiredService<INavigator<GreetingViewModel>>();
             starter.Navigate();
 
-            var mainWindow = _applicationScope.ServiceProvider.GetRequiredService<MainWindow>();
+            var mainWindow = scopedProvider.GetRequiredService<MainWindow>();
             MainWindow = mainWindow;
             mainWindow.Show();
         }

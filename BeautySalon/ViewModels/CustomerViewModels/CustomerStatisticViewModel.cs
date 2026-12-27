@@ -1,37 +1,17 @@
-﻿using BeautySalon.Guards;
+﻿using BeautySalon.Services;
 using BeautySalonDB.Enum;
 using BeautySalonDB.Models;
-using BeautySalonDB.Repositories.Interfaces;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.EntityFrameworkCore;
 using System.Collections.ObjectModel;
 using System.Data.Common;
 
 namespace BeautySalon.ViewModels.CustomerViewModels;
 
-public sealed record CustomerStatisticRow(
-    int AppointmentId,
-    int ServiceId,
-    DateTime StartTime,
-    string ServiceName,
-    string WorkerName,
-    decimal Price,
-    AppointmentStatus Status)
-{
-    public string StatusText => Status switch
-    {
-        AppointmentStatus.Booked => "Заплановано",
-        AppointmentStatus.Completed => "Виконано",
-        AppointmentStatus.Cancelled => "Скасовано",
-        _ => Status.ToString()
-    };
-}
 
 public partial class CustomerStatisticViewModel : ObservableObject
 {
-    private readonly IAppointmentRepository _appointmentRepository;
-    private readonly ISessionGuard _sessionGuard;
+    private readonly IAppointmentService _appointmentService;
     private IReadOnlyList<Appointment> _appointments = [];
 
     public ObservableCollection<Service> Services { get; } = [];
@@ -55,10 +35,9 @@ public partial class CustomerStatisticViewModel : ObservableObject
 
     public bool IsReady => !IsBusy;
 
-    public CustomerStatisticViewModel(IAppointmentRepository appointmentRepository, ISessionGuard sessionGuard)
+    public CustomerStatisticViewModel(IAppointmentService appointmentService)
     {
-        _appointmentRepository = appointmentRepository;
-        _sessionGuard = sessionGuard;
+        _appointmentService = appointmentService;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
     }
 
@@ -77,15 +56,15 @@ public partial class CustomerStatisticViewModel : ObservableObject
         AppointmentCount = 0;
         try
         {
-            var session = await _sessionGuard.EnsureCustomerAsync(cancellationToken: cancellationToken);
-            if (!session.IsSuccess)
+            var result = await _appointmentService.GetCustomerAppointmentsAsync(cancellationToken);
+            if (!result.IsSuccess)
             {
-                ErrorMessage = session.ErrorMessage;
+                ErrorMessage = result.Error!.Message;
                 _appointments = [];
                 return;
             }
 
-            _appointments = await _appointmentRepository.GetForCustomerAsync(session.Profile!.Id, cancellationToken);
+            _appointments = result.Value;
             foreach (var service in _appointments
                          .Where(appointment => appointment.Status != AppointmentStatus.Cancelled)
                          .SelectMany(appointment => appointment.AppointmentServices)

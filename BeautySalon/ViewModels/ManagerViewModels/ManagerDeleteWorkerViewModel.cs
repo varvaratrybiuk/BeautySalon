@@ -1,6 +1,5 @@
-using BeautySalon.Guards;
+using BeautySalon.Services;
 using BeautySalonDB.Models;
-using BeautySalonDB.Repositories.Interfaces;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
@@ -13,9 +12,8 @@ using System.ComponentModel;
 
 public partial class ManagerDeleteWorkerViewModel : ObservableObject
 {
-    private readonly ISalonWorkerRepository _workerRepository;
-    private readonly IAppointmentRepository _appointmentRepository;
-    private readonly ISessionGuard _sessionGuard;
+    private readonly IStaffManagementService _staffService;
+    private readonly ISalonManagementService _salonManagementService;
 
     public ObservableCollection<SalonWorker> Workers { get; } = [];
     public ObservableCollection<ManagerWorkerAverageRow> Averages { get; } = [];
@@ -40,14 +38,12 @@ public partial class ManagerDeleteWorkerViewModel : ObservableObject
     private bool _suppressMessageReset;
 
     public ManagerDeleteWorkerViewModel(
-        ISalonWorkerRepository workerRepository,
-        IAppointmentRepository appointmentRepository,
-        ISessionGuard sessionGuard)
+        IStaffManagementService staffService,
+        ISalonManagementService salonManagementService)
     {
-        _workerRepository = workerRepository;
-        _appointmentRepository = appointmentRepository;
-        _sessionGuard = sessionGuard;
-        LoadCommand = new AsyncRelayCommand(() => LoadAsync());
+        _staffService = staffService;
+        _salonManagementService = salonManagementService;
+        LoadCommand = new AsyncRelayCommand(ct => LoadAsync(preserveSuccessMessage: false, cancellationToken: ct));
     }
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
@@ -87,38 +83,29 @@ public partial class ManagerDeleteWorkerViewModel : ObservableObject
 
         try
         {
-            var manager = _sessionGuard.EnsureManager();
-            if (!manager.IsSuccess)
+            var workersResult = await _staffService.GetWorkersAsync(cancellationToken);
+            if (!workersResult.IsSuccess)
             {
-                Workers.Clear();
-                Averages.Clear();
-                ErrorMessage = manager.ErrorMessage;
+                ResetLoadedData();
+                ErrorMessage = workersResult.Error.Message;
                 return;
             }
 
-            var workers = await _workerRepository.GetActiveForManagerAsync(cancellationToken);
-            var appointments = await _appointmentRepository.GetAllForManagerAsync(cancellationToken);
-            _averageRows = appointments
-                .SelectMany(appointment => appointment.AppointmentServices.Select(item => new
-                {
-                    WorkerId = item.SalonWorkerId,
-                    WorkerName = item.SalonWorker.User.ToString(),
-                    ServiceName = item.Service.Name,
-                    item.Price
-                }))
-                .GroupBy(item => new { item.WorkerId, item.WorkerName, item.ServiceName })
-                .Select(group => new ManagerWorkerAverageRow(
-                    group.Key.WorkerId,
-                    group.Key.ServiceName,
-                    group.Key.WorkerName,
-                    group.Average(item => item.Price)))
-                .ToArray();
+            var statisticsResult = await _salonManagementService.GetStatisticsDataAsync(cancellationToken);
+            if (!statisticsResult.IsSuccess)
+            {
+                ResetLoadedData();
+                ErrorMessage = statisticsResult.Error.Message;
+                return;
+            }
+
+            _averageRows = BuildAverageRows(statisticsResult.Value.Appointments);
 
             _suppressMessageReset = true;
             try
             {
                 Workers.Clear();
-                foreach (var worker in workers)
+                foreach (var worker in workersResult.Value)
                     Workers.Add(worker);
                 SelectedWorker = Workers.FirstOrDefault();
             }
@@ -137,18 +124,18 @@ public partial class ManagerDeleteWorkerViewModel : ObservableObject
         }
     }
 
+    private void ResetLoadedData()
+    {
+        _averageRows = [];
+        Workers.Clear();
+        Averages.Clear();
+    }
+
     [RelayCommand]
     private async Task DeactivateAsync(CancellationToken cancellationToken)
     {
         ErrorMessage = null;
         SuccessMessage = null;
-        var manager = _sessionGuard.EnsureManager();
-        if (!manager.IsSuccess)
-        {
-            ErrorMessage = manager.ErrorMessage;
-            return;
-        }
-
         if (SelectedWorker is null)
         {
             ErrorMessage = "Оберіть працівника.";
@@ -158,15 +145,13 @@ public partial class ManagerDeleteWorkerViewModel : ObservableObject
         IsBusy = true;
         try
         {
-            var trackedWorker = await _workerRepository.GetTrackedByIdAsync(SelectedWorker.Id, cancellationToken);
-            if (trackedWorker is null)
+            var result = await _staffService.DeactivateWorkerAsync(SelectedWorker.Id, cancellationToken);
+            if (!result.IsSuccess)
             {
-                ErrorMessage = "Працівника не знайдено або він уже неактивний.";
+                ErrorMessage = result.Error!.Message;
                 return;
             }
 
-            trackedWorker.Deactivate();
-            await _workerRepository.SaveChangesAsync(cancellationToken);
             SuccessMessage = "Працівника деактивовано.";
             await LoadAsync(preserveSuccessMessage: true, cancellationToken);
         }
@@ -183,6 +168,20 @@ public partial class ManagerDeleteWorkerViewModel : ObservableObject
             IsBusy = false;
         }
     }
-}
 
-public sealed record ManagerWorkerAverageRow(int WorkerId, string ServiceName, string WorkerName, decimal AveragePrice);
+    private static ManagerWorkerAverageRow[] BuildAverageRows(IEnumerable<Appointment> appointments) =>
+        [.. appointments
+            .SelectMany(appointment => appointment.AppointmentServices.Select(item => new
+            {
+                WorkerId = item.SalonWorkerId,
+                WorkerName = item.SalonWorker.User.ToString(),
+                ServiceName = item.Service.Name,
+                item.Price
+            }))
+            .GroupBy(item => new { item.WorkerId, item.WorkerName, item.ServiceName })
+            .Select(group => new ManagerWorkerAverageRow(
+                group.Key.WorkerId,
+                group.Key.ServiceName,
+                group.Key.WorkerName,
+                group.Average(item => item.Price)))];
+}

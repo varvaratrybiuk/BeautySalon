@@ -1,36 +1,17 @@
-﻿using BeautySalon.Guards;
+﻿using BeautySalon.Services;
+using BeautySalon.ViewModels;
 using BeautySalonDB.Enum;
 using BeautySalonDB.Models;
-using BeautySalonDB.Repositories.Interfaces;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.EntityFrameworkCore;
 using System.Collections.ObjectModel;
 using System.Data.Common;
 
 namespace BeautySalon.ViewModels.CustomerViewModels;
 
-public sealed record CustomerAppointmentRow(
-    int Id,
-    DateTime StartTime,
-    string Services,
-    string Workers,
-    decimal TotalPrice,
-    AppointmentStatus Status)
-{
-    public string StatusText => Status switch
-    {
-        AppointmentStatus.Booked => "Заплановано",
-        AppointmentStatus.Completed => "Виконано",
-        AppointmentStatus.Cancelled => "Скасовано",
-        _ => Status.ToString()
-    };
-}
-
 public partial class SeeAllMyOrdersViewModel : ObservableObject
 {
-    private readonly IAppointmentRepository _appointmentRepository;
-    private readonly ISessionGuard _sessionGuard;
+    private readonly IAppointmentService _appointmentService;
     private IReadOnlyList<Appointment> _allAppointments = [];
 
     public ObservableCollection<CustomerAppointmentRow> Appointments { get; } = [];
@@ -48,10 +29,9 @@ public partial class SeeAllMyOrdersViewModel : ObservableObject
 
     public bool IsReady => !IsBusy;
 
-    public SeeAllMyOrdersViewModel(IAppointmentRepository appointmentRepository, ISessionGuard sessionGuard)
+    public SeeAllMyOrdersViewModel(IAppointmentService appointmentService)
     {
-        _appointmentRepository = appointmentRepository;
-        _sessionGuard = sessionGuard;
+        _appointmentService = appointmentService;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
     }
 
@@ -64,14 +44,14 @@ public partial class SeeAllMyOrdersViewModel : ObservableObject
         ErrorMessage = null;
         try
         {
-            var session = await _sessionGuard.EnsureCustomerAsync(cancellationToken: cancellationToken);
-            if (!session.IsSuccess)
+            var result = await _appointmentService.GetCustomerAppointmentsAsync(cancellationToken);
+            if (!result.IsSuccess)
             {
-                ErrorMessage = session.ErrorMessage;
+                ErrorMessage = result.Error!.Message;
                 return;
             }
 
-            _allAppointments = await _appointmentRepository.GetForCustomerAsync(session.Profile!.Id, cancellationToken);
+            _allAppointments = result.Value;
             ApplyDateFilter();
         }
         catch (DbException)

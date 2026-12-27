@@ -1,7 +1,5 @@
-﻿using BeautySalon.Guards;
+﻿using BeautySalon.Services;
 using BeautySalonDB.Enum;
-using BeautySalonDB.Models;
-using BeautySalonDB.Repositories.Interfaces;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
@@ -12,9 +10,7 @@ namespace BeautySalon.ViewModels.CustomerViewModels;
 
 public partial class DeleteOrderViewModel : ObservableObject
 {
-    private readonly IAppointmentRepository _appointmentRepository;
-    private readonly ISessionGuard _sessionGuard;
-    private int? _customerId;
+    private readonly IAppointmentService _appointmentService;
 
     public ObservableCollection<CustomerAppointmentRow> Appointments { get; } = [];
     public IAsyncRelayCommand LoadCommand { get; }
@@ -36,10 +32,9 @@ public partial class DeleteOrderViewModel : ObservableObject
 
     public bool IsReady => !IsBusy;
 
-    public DeleteOrderViewModel(IAppointmentRepository appointmentRepository, ISessionGuard sessionGuard)
+    public DeleteOrderViewModel(IAppointmentService appointmentService)
     {
-        _appointmentRepository = appointmentRepository;
-        _sessionGuard = sessionGuard;
+        _appointmentService = appointmentService;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
     }
 
@@ -52,16 +47,6 @@ public partial class DeleteOrderViewModel : ObservableObject
         SuccessMessage = null;
         try
         {
-            var session = await _sessionGuard.EnsureCustomerAsync(cancellationToken: cancellationToken);
-            if (!session.IsSuccess)
-            {
-                _customerId = null;
-                Appointments.Clear();
-                ErrorMessage = session.ErrorMessage;
-                return;
-            }
-
-            _customerId = session.Profile!.Id;
             await RefreshAppointmentsAsync(cancellationToken);
         }
         catch (DbException)
@@ -79,7 +64,7 @@ public partial class DeleteOrderViewModel : ObservableObject
     {
         ErrorMessage = null;
         SuccessMessage = null;
-        if (_customerId is null || SelectedAppointment is null)
+        if (SelectedAppointment is null)
         {
             ErrorMessage = "Оберіть запис, який потрібно скасувати.";
             return;
@@ -88,13 +73,10 @@ public partial class DeleteOrderViewModel : ObservableObject
         IsBusy = true;
         try
         {
-            var cancelled = await _appointmentRepository.CancelBookedForCustomerAsync(
-                SelectedAppointment.Id,
-                _customerId.Value,
-                cancellationToken);
-            if (!cancelled)
+            var result = await _appointmentService.CancelCustomerAppointmentAsync(SelectedAppointment.Id, cancellationToken);
+            if (!result.IsSuccess)
             {
-                ErrorMessage = "Запис не можна скасувати. Оновіть список і спробуйте ще раз.";
+                ErrorMessage = result.Error!.Message;
                 await RefreshAppointmentsAsync(cancellationToken);
                 return;
             }
@@ -119,9 +101,16 @@ public partial class DeleteOrderViewModel : ObservableObject
 
     private async Task RefreshAppointmentsAsync(CancellationToken cancellationToken)
     {
-        var appointments = await _appointmentRepository.GetForCustomerAsync(_customerId!.Value, cancellationToken);
+        var result = await _appointmentService.GetCustomerAppointmentsAsync(cancellationToken);
+        if (!result.IsSuccess)
+        {
+            Appointments.Clear();
+            ErrorMessage = result.Error!.Message;
+            return;
+        }
+
         Appointments.Clear();
-        foreach (var appointment in appointments.Where(appointment =>
+        foreach (var appointment in result.Value.Where(appointment =>
                      appointment.Status == AppointmentStatus.Booked && appointment.StartTime > DateTime.Now))
         {
             Appointments.Add(new CustomerAppointmentRow(

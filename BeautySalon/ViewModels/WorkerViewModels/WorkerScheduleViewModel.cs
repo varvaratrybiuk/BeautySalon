@@ -1,7 +1,7 @@
 using BeautySalon.Guards;
+using BeautySalon.Services;
 using BeautySalonDB.Enum;
 using BeautySalonDB.Models;
-using BeautySalonDB.Repositories.Interfaces;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
@@ -10,27 +10,10 @@ using System.Data.Common;
 
 namespace BeautySalon.ViewModels.WorkerViewModels;
 
-public sealed record WorkerAppointmentRow(
-    int Id,
-    DateTime StartTime,
-    string CustomerName,
-    string ServiceName,
-    decimal Price,
-    AppointmentStatus Status)
-{
-    public string StatusText => Status switch
-    {
-        AppointmentStatus.Booked => "Заплановано",
-        AppointmentStatus.Completed => "Виконано",
-        AppointmentStatus.Cancelled => "Скасовано",
-        _ => Status.ToString()
-    };
-}
-
 public partial class WorkerScheduleViewModel : ObservableObject
 {
-    private readonly IAppointmentRepository _appointmentRepository;
     private readonly ISessionGuard _sessionGuard;
+    private readonly IAppointmentService _appointmentService;
     private int? _workerId;
     private IReadOnlyList<Appointment> _allAppointments = [];
 
@@ -58,10 +41,12 @@ public partial class WorkerScheduleViewModel : ObservableObject
 
     public bool IsReady => !IsBusy;
 
-    public WorkerScheduleViewModel(IAppointmentRepository appointmentRepository, ISessionGuard sessionGuard)
+    public WorkerScheduleViewModel(
+        ISessionGuard sessionGuard,
+        IAppointmentService appointmentService)
     {
-        _appointmentRepository = appointmentRepository;
         _sessionGuard = sessionGuard;
+        _appointmentService = appointmentService;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
     }
 
@@ -90,7 +75,16 @@ public partial class WorkerScheduleViewModel : ObservableObject
             }
 
             _workerId = session.Profile!.Id;
-            _allAppointments = await _appointmentRepository.GetForWorkerAsync(_workerId.Value, cancellationToken);
+            var appointments = await _appointmentService.GetWorkerAppointmentsAsync(cancellationToken);
+            if (!appointments.IsSuccess)
+            {
+                _allAppointments = [];
+                ErrorMessage = appointments.Error!.Message;
+                ApplyDateFilter();
+                return;
+            }
+
+            _allAppointments = appointments.Value;
             ApplyDateFilter();
         }
         catch (DbException)
@@ -120,13 +114,10 @@ public partial class WorkerScheduleViewModel : ObservableObject
         IsBusy = true;
         try
         {
-            var completed = await _appointmentRepository.CompleteBookedForWorkerAsync(
-                SelectedAppointment.Id,
-                _workerId.Value,
-                cancellationToken);
-            if (!completed)
+            var result = await _appointmentService.CompleteWorkerAppointmentAsync(SelectedAppointment.Id, cancellationToken);
+            if (!result.IsSuccess)
             {
-                ErrorMessage = "Цей запис не можна позначити виконаним. Оновіть список і спробуйте ще раз.";
+                ErrorMessage = result.Error!.Message;
                 await RefreshAsync(cancellationToken);
                 return;
             }
@@ -151,7 +142,17 @@ public partial class WorkerScheduleViewModel : ObservableObject
 
     private async Task RefreshAsync(CancellationToken cancellationToken)
     {
-        _allAppointments = await _appointmentRepository.GetForWorkerAsync(_workerId!.Value, cancellationToken);
+        var result = await _appointmentService.GetWorkerAppointmentsAsync(cancellationToken);
+        if (!result.IsSuccess)
+        {
+            _allAppointments = [];
+            ErrorMessage = result.Error!.Message;
+        }
+        else
+        {
+            _allAppointments = result.Value;
+        }
+
         ApplyDateFilter();
     }
 

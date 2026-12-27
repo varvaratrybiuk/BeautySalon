@@ -1,10 +1,8 @@
 using BeautySalon.Attributes;
-using BeautySalon.Guards;
+using BeautySalon.Services;
 using BeautySalonDB.Models;
-using BeautySalonDB.Repositories.Interfaces;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.ObjectModel;
 using System.Data.Common;
@@ -16,11 +14,7 @@ using System.ComponentModel.DataAnnotations;
 
 public partial class ManagerAddWorkerViewModel : ObservableValidator
 {
-    private readonly IUserRepository _userRepository;
-    private readonly ISalonLocationRepository _locationRepository;
-    private readonly IServiceRepository _serviceRepository;
-    private readonly IPasswordHasher<User> _passwordHasher;
-    private readonly ISessionGuard _sessionGuard;
+    private readonly IStaffManagementService _staffService;
 
     public ObservableCollection<SalonLocation> Locations { get; } = [];
     public ObservableCollection<Service> Services { get; } = [];
@@ -59,6 +53,7 @@ public partial class ManagerAddWorkerViewModel : ObservableValidator
     [ObservableProperty]
     [NotifyDataErrorInfo]
     [Required(ErrorMessage = "Вкажіть дату народження.")]
+    [BirthDate]
     private DateTime? _birthDate;
 
     [ObservableProperty]
@@ -84,18 +79,9 @@ public partial class ManagerAddWorkerViewModel : ObservableValidator
     public bool IsReady => !IsBusy;
     public DateTime LatestBirthDate => DateTime.Today;
 
-    public ManagerAddWorkerViewModel(
-        IUserRepository userRepository,
-        ISalonLocationRepository locationRepository,
-        IServiceRepository serviceRepository,
-        IPasswordHasher<User> passwordHasher,
-        ISessionGuard sessionGuard)
+    public ManagerAddWorkerViewModel(IStaffManagementService staffService)
     {
-        _userRepository = userRepository;
-        _locationRepository = locationRepository;
-        _serviceRepository = serviceRepository;
-        _passwordHasher = passwordHasher;
-        _sessionGuard = sessionGuard;
+        _staffService = staffService;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
 
         ErrorsChanged += (_, _) => OnPropertyChanged("Item[]");
@@ -127,19 +113,19 @@ public partial class ManagerAddWorkerViewModel : ObservableValidator
         ErrorMessage = null;
         try
         {
-            var manager = _sessionGuard.EnsureManager();
-            if (!manager.IsSuccess)
+            var result = await _staffService.GetCreationOptionsAsync(cancellationToken);
+            if (!result.IsSuccess)
             {
-                ErrorMessage = manager.ErrorMessage;
+                ErrorMessage = result.Error!.Message;
                 return;
             }
 
             Locations.Clear();
-            foreach (var location in await _locationRepository.GetActiveAsync(cancellationToken))
+            foreach (var location in result.Value.Locations)
                 Locations.Add(location);
 
             Services.Clear();
-            foreach (var service in await _serviceRepository.GetActiveAsync(cancellationToken))
+            foreach (var service in result.Value.Services)
                 Services.Add(service);
 
             SelectedLocation = Locations.FirstOrDefault();
@@ -164,22 +150,9 @@ public partial class ManagerAddWorkerViewModel : ObservableValidator
         ErrorMessage = null;
         SuccessMessage = null;
 
-        var manager = _sessionGuard.EnsureManager();
-        if (!manager.IsSuccess)
-        {
-            ErrorMessage = manager.ErrorMessage;
-            return;
-        }
-
         ValidateAllProperties();
         if (HasErrors)
             return;
-
-        if (BirthDate!.Value.Date > DateTime.Today)
-        {
-            ErrorMessage = "Дата народження не може бути в майбутньому.";
-            return;
-        }
 
         if (!ValidPhoneNumberAttribute.TryNormalizePhoneNumber(PhoneNumber, out var normalizedPhoneNumber))
         {
@@ -190,25 +163,22 @@ public partial class ManagerAddWorkerViewModel : ObservableValidator
         IsBusy = true;
         try
         {
-            var duplicate = await _userRepository.IsPhoneNumberInUseAsync(normalizedPhoneNumber, cancellationToken: cancellationToken);
-            if (duplicate)
+            var result = await _staffService.AddWorkerAsync(
+                new AddWorkerRequest(
+                    FirstName,
+                    LastName,
+                    normalizedPhoneNumber,
+                    InitialPassword,
+                    Position,
+                    BirthDate!.Value,
+                    SelectedLocation!.Id,
+                    SelectedService!.Id),
+                cancellationToken);
+            if (!result.IsSuccess)
             {
-                ErrorMessage = "Обліковий запис із цим номером телефону вже існує.";
+                ErrorMessage = result.Error!.Message;
                 return;
             }
-
-            var user = User.CreateWorker(
-                FirstName.Trim(),
-                LastName.Trim(),
-                normalizedPhoneNumber,
-                BirthDate.Value,
-                SelectedLocation!.Id,
-                Position.Trim(),
-                [SelectedService!]);
-
-            user.SetPasswordHash(_passwordHasher.HashPassword(user, InitialPassword));
-            _userRepository.Add(user);
-            await _userRepository.SaveChangesAsync(cancellationToken);
 
             FirstName = string.Empty;
             LastName = string.Empty;
