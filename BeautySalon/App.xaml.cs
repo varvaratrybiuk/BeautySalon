@@ -113,7 +113,7 @@ namespace BeautySalon
             });
         }
 
-        protected override void OnStartup(StartupEventArgs e)
+        protected override async void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
             _applicationScope = _serviceProvider.CreateScope();

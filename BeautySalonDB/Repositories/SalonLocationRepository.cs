@@ -9,7 +9,7 @@ public sealed class SalonLocationRepository(ApplicationConfig dbContext)
 {
     public async Task<IReadOnlyList<SalonLocation>> GetActiveAsync(CancellationToken cancellationToken = default)
     {
-        return await dbContext.Salon_Locations
+        return await dbContext.SalonLocations
             .AsNoTracking()
             .Where(location => location.IsActive)
             .OrderBy(location => location.City)

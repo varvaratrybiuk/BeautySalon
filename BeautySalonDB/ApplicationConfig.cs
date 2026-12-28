@@ -18,8 +18,8 @@ namespace BeautySalonDB
         }
 
         public DbSet<Customer> Customers => Set<Customer>();
-        public DbSet<Appointment> Orders => Set<Appointment>();
-        public DbSet<SalonLocation> Salon_Locations => Set<SalonLocation>();
+        public DbSet<Appointment> Appointments => Set<Appointment>();
+        public DbSet<SalonLocation> SalonLocations => Set<SalonLocation>();
         public DbSet<SalonWorker> SalonWorkers => Set<SalonWorker>();
         public DbSet<Service> Services => Set<Service>();
         public DbSet<AppointmentService> AppointmentServices => Set<AppointmentService>();

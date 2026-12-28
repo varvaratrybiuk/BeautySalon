@@ -20,6 +20,8 @@ public partial class WorkerScheduleViewModel : ObservableObject
     public ObservableCollection<WorkerAppointmentRow> Appointments { get; } = [];
     public IAsyncRelayCommand LoadCommand { get; }
 
+    [ObservableProperty]
+    private IReadOnlyList<DateTime> _busyDates = [];
 
     [ObservableProperty]
     private DateTime? _selectedDate;
@@ -158,6 +160,13 @@ public partial class WorkerScheduleViewModel : ObservableObject
 
     private void ApplyDateFilter()
     {
+        BusyDates = [.. _allAppointments
+            .Where(appointment => appointment.Status == AppointmentStatus.Booked
+                && appointment.AppointmentServices.Any(item => item.SalonWorkerId == _workerId))
+            .Select(appointment => appointment.StartTime.Date)
+            .Distinct()
+            .OrderBy(date => date)];
+
         var appointments = SelectedDate is null
             ? _allAppointments
             : _allAppointments.Where(appointment => appointment.StartTime.Date == SelectedDate.Value.Date).ToArray();

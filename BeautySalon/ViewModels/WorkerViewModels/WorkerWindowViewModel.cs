@@ -10,6 +10,7 @@ public partial class WorkerWindowViewModel : ObservableObject
     private ObservableObject _currentPageViewModel = null!;
 
     public string WorkerName { get; }
+    
 
     public WorkerWindowViewModel(
         CurrentUserStore currentUserStore,

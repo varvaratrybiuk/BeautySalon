@@ -3,12 +3,13 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             mc:Ignorable="d" d:DesignHeight="460" d:DesignWidth="720" Background="White">
+             mc:Ignorable="d" d:DesignHeight="460" d:DesignWidth="720">
     <b:Interaction.Triggers>
         <b:EventTrigger EventName="Loaded"><b:InvokeCommandAction Command="{Binding LoadCommand}"/></b:EventTrigger>
     </b:Interaction.Triggers>
-    <Border Padding="20" Margin="20">
+    <Border Style="{StaticResource BeautySalonCard}" Padding="24" Margin="20">
         <Grid MaxWidth="600">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
@@ -25,7 +26,7 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="Оновити дані працівника" FontSize="22" FontWeight="SemiBold" Margin="5"/>
+            <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="Оновити дані працівника" Style="{StaticResource BeautySalonPageTitle}" Margin="5"/>
 
             <TextBlock Grid.Row="1" Text="Працівник" VerticalAlignment="Center" Margin="5"/>
             <StackPanel Grid.Row="1" Grid.Column="1" Margin="5">
@@ -38,7 +39,7 @@
 
             <TextBlock Grid.Row="2" Text="Ім'я" VerticalAlignment="Center" Margin="5"/>
             <StackPanel Grid.Row="2" Grid.Column="1" Margin="5">
-                <TextBox Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
+                <TextBox Style="{StaticResource BeautySalonTextBox}" Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
                  MaxLength="25"
                  IsEnabled="{Binding IsReady}"/>
                 <TextBlock Text="{Binding [FirstName]}"/>
@@ -46,7 +47,7 @@
 
             <TextBlock Grid.Row="3" Text="Прізвище" VerticalAlignment="Center" Margin="5"/>
             <StackPanel Grid.Row="3" Grid.Column="1" Margin="5">
-                <TextBox Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
+                <TextBox Style="{StaticResource BeautySalonTextBox}" Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
                  MaxLength="50"
                  IsEnabled="{Binding IsReady}"/>
                 <TextBlock Text="{Binding [LastName]}"/>
@@ -54,7 +55,7 @@
 
             <TextBlock Grid.Row="4" Text="Телефон" VerticalAlignment="Center" Margin="5"/>
             <StackPanel Grid.Row="4" Grid.Column="1" Margin="5">
-                <TextBox Text="{Binding PhoneNumber, UpdateSourceTrigger=LostFocus, ValidatesOnNotifyDataErrors=True}"
+                <xctk:MaskedTextBox Style="{StaticResource BeautySalonTextBox}" Mask="+380 00-000-00-00" PromptChar="_" Text="{Binding PhoneNumber, UpdateSourceTrigger=LostFocus, ValidatesOnNotifyDataErrors=True}"
                  MaxLength="50"
                  IsEnabled="{Binding IsReady}"/>
                 <TextBlock Text="{Binding [PhoneNumber]}"/>
@@ -69,8 +70,8 @@
             </StackPanel>
 
             <StackPanel Grid.Row="6" Grid.ColumnSpan="2" Margin="5">
-                <TextBlock Text="{Binding ErrorMessage}" Foreground="Firebrick" TextWrapping="Wrap"/>
-                <TextBlock Text="{Binding SuccessMessage}" Foreground="Green" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource InlineError}"/>
+                <TextBlock Text="{Binding SuccessMessage}" Style="{StaticResource StatusSuccess}"/>
                 <Button Content="Зберегти зміни" Command="{Binding SaveCommand}" IsEnabled="{Binding IsReady}" Height="34" Margin="0,5,0,0"/>
             </StackPanel>
         </Grid>

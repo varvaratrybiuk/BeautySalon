@@ -6,41 +6,15 @@
       xmlns:d="http://schemas.openxmlformats.org/expression/blend/2008" 
       xmlns:local="clr-namespace:BeautySalon.Worker"
       mc:Ignorable="d" 
-       d:DesignHeight="420" d:DesignWidth="800" Background="White">
+       d:DesignHeight="420" d:DesignWidth="800"
+       Background="{StaticResource BgCanvasBrush}">
     <b:Interaction.Triggers>
         <b:EventTrigger EventName="Loaded">
             <b:InvokeCommandAction Command="{Binding LoadCommand}"/>
         </b:EventTrigger>
     </b:Interaction.Triggers>
 
-    <UserControl.Resources>
-        <Style TargetType="Border">
-            <Setter Property="BorderBrush" Value="LightBlue"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="5"/>
-        </Style>
-        <Style TargetType="Button">
-            <Setter Property="Background" Value="LightBlue"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="FontWeight" Value="DemiBold"/>
-            <Setter Property="Height" Value="25"/>
-        </Style>
-        <Style TargetType="DataGrid">
-            <Setter Property="Background" Value="LightBlue" />
-            <Setter Property="BorderBrush" Value="DarkBlue" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="RowBackground" Value="Azure" />
-            <Setter Property="AlternatingRowBackground" Value="LightCyan" />
-            <Setter Property="Foreground" Value="Black" />
-            <Setter Property="FontFamily" Value="Segoe UI" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="RowHeight" Value="30" />
-            <Setter Property="CanUserResizeColumns" Value="True" />
-            <Setter Property="CanUserSortColumns" Value="True" />
-            <Setter Property="Margin" Value="10"/>
-        </Style>
-    </UserControl.Resources>
-    <Border>
+    <Border Style="{StaticResource BeautySalonCard}" Margin="20">
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="20"/>
@@ -60,15 +34,15 @@
                     <DataGridTextColumn Header="Дата і час" Binding="{Binding StartTime, StringFormat={}{0:dd.MM.yyyy HH:mm}}" />
                     <DataGridTextColumn Header="Послуга" Binding="{Binding ServiceName}" />
                     <DataGridTextColumn Header="Клієнт" Binding="{Binding CustomerName}" />
-                    <DataGridTextColumn Header="Ціна" Binding="{Binding Price, StringFormat={}{0:N2}}" />
+                    <DataGridTextColumn Header="Ціна" Binding="{Binding Price, Converter={StaticResource UahCurrencyConverter}, StringFormat={}{0:N2}}" />
                     <DataGridTextColumn Header="Статус" Binding="{Binding StatusText}" />
                 </DataGrid.Columns>
             </DataGrid>
-            <ComboBox x:Name="Serv" ItemsSource="{Binding Services}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedService, Mode=TwoWay}" Grid.Row="1" Grid.Column="2" Width="150" Height="28" VerticalAlignment="Top" IsEnabled="{Binding IsReady}"/>
-            <TextBlock x:Name="Sum" Text="{Binding TotalPrice, StringFormat={}{0:N2}}" Grid.Row="2" Grid.Column="2" Width="100" HorizontalAlignment="Left" Margin="5" Height="30" VerticalAlignment="Bottom" />
+            <ComboBox x:Name="Serv" ItemsSource="{Binding Services}" Margin="0,0,5,0" DisplayMemberPath="Name" SelectedItem="{Binding SelectedService, Mode=TwoWay}" Grid.Row="1" Grid.Column="2" Width="150" Height="28" VerticalAlignment="Top" IsEnabled="{Binding IsReady}"/>
+            <TextBlock x:Name="Sum" Text="{Binding TotalPrice, Converter={StaticResource UahCurrencyConverter}, StringFormat={}{0:N2}}" Grid.Row="2" Grid.Column="2" Width="100" HorizontalAlignment="Left" Margin="5" Height="30" VerticalAlignment="Bottom" />
             <TextBlock  Grid.Row="2" Grid.Column="1" Width="100" Height="30" VerticalAlignment="Bottom" Text="Сума:"/>
             <TextBlock  Grid.Row="1" Grid.Column="1" Width="100" Height="30" VerticalAlignment="Top" Text="Послуга:"/>
-            <TextBlock Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding ErrorMessage}" Foreground="Firebrick" TextWrapping="Wrap"/>
+            <TextBlock Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding ErrorMessage}" Style="{StaticResource InlineError}"/>
         </Grid>
     </Border>
 </UserControl>

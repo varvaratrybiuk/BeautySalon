@@ -11,7 +11,7 @@ public sealed class AppointmentRepository(ApplicationConfig dbContext) : Generic
         int id,
         CancellationToken cancellationToken = default)
     {
-        return WithDetails(dbContext.Orders.AsNoTracking())
+        return WithDetails(dbContext.Appointments.AsNoTracking())
             .SingleOrDefaultAsync(appointment => appointment.Id == id, cancellationToken);
     }
 
@@ -19,7 +19,7 @@ public sealed class AppointmentRepository(ApplicationConfig dbContext) : Generic
         int customerId,
         CancellationToken cancellationToken = default)
     {
-        return await WithDetails(dbContext.Orders.AsNoTracking())
+        return await WithDetails(dbContext.Appointments.AsNoTracking())
             .Where(appointment => appointment.CustomerId == customerId)
             .OrderByDescending(appointment => appointment.StartTime)
             .ToListAsync(cancellationToken);
@@ -29,7 +29,7 @@ public sealed class AppointmentRepository(ApplicationConfig dbContext) : Generic
         int workerId,
         CancellationToken cancellationToken = default)
     {
-        return await WithDetails(dbContext.Orders.AsNoTracking())
+        return await WithDetails(dbContext.Appointments.AsNoTracking())
             .Where(appointment => appointment.AppointmentServices.Any(item => item.SalonWorkerId == workerId))
             .OrderByDescending(appointment => appointment.StartTime)
             .ToListAsync(cancellationToken);
@@ -37,7 +37,7 @@ public sealed class AppointmentRepository(ApplicationConfig dbContext) : Generic
 
     public async Task<IReadOnlyList<Appointment>> GetAllForManagerAsync(CancellationToken cancellationToken = default)
     {
-        return await WithDetails(dbContext.Orders.AsNoTracking())
+        return await WithDetails(dbContext.Appointments.AsNoTracking())
             .Include(appointment => appointment.AppointmentServices)
                 .ThenInclude(item => item.SalonWorker)
                     .ThenInclude(worker => worker.Location)
@@ -50,7 +50,7 @@ public sealed class AppointmentRepository(ApplicationConfig dbContext) : Generic
         int customerId,
         CancellationToken cancellationToken = default)
     {
-        var appointment = await dbContext.Orders.SingleOrDefaultAsync(
+        var appointment = await dbContext.Appointments.SingleOrDefaultAsync(
             item => item.Id == appointmentId
                 && item.CustomerId == customerId
                 && item.Status == AppointmentStatus.Booked
@@ -70,7 +70,7 @@ public sealed class AppointmentRepository(ApplicationConfig dbContext) : Generic
         int workerId,
         CancellationToken cancellationToken = default)
     {
-        var appointment = await dbContext.Orders.SingleOrDefaultAsync(
+        var appointment = await dbContext.Appointments.SingleOrDefaultAsync(
             item => item.Id == appointmentId
                 && item.Status == AppointmentStatus.Booked
                 && item.StartTime <= DateTime.Now
@@ -96,7 +96,7 @@ public sealed class AppointmentRepository(ApplicationConfig dbContext) : Generic
             throw new ArgumentException("Кінцева дата діапазону повинна бути пізнішою за початкову.", nameof(endExclusive));
         }
 
-        return await WithDetails(dbContext.Orders.AsNoTracking())
+        return await WithDetails(dbContext.Appointments.AsNoTracking())
             .Where(appointment =>
                 appointment.StartTime >= startInclusive &&
                 appointment.StartTime < endExclusive &&

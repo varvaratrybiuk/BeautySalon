@@ -28,14 +28,10 @@ namespace BeautySalonDB.Models
             int salonWorkerId,
             decimal price)
         {
-            if (customerId <= 0)
-                throw new ArgumentOutOfRangeException(nameof(customerId));
-            if (serviceId <= 0)
-                throw new ArgumentOutOfRangeException(nameof(serviceId));
-            if (salonWorkerId <= 0)
-                throw new ArgumentOutOfRangeException(nameof(salonWorkerId));
-            if (price < 0)
-                throw new ArgumentOutOfRangeException(nameof(price));
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(customerId);
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(serviceId);
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(salonWorkerId);
+            ArgumentOutOfRangeException.ThrowIfNegative(price);
 
             var appointment = new Appointment
             {

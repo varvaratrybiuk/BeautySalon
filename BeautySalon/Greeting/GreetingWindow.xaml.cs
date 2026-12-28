@@ -11,9 +11,5 @@ namespace BeautySalon
             InitializeComponent();
         }
 
-        private void close_click(object sender, RoutedEventArgs e)
-        {
-            Window.GetWindow(this)?.Close();
-        }
     }
 }

@@ -22,8 +22,7 @@ namespace BeautySalonDB.Models
 
         internal static SalonWorker CreateForUser(User user, int salonId, string position, IEnumerable<Service> services)
         {
-            if (salonId <= 0)
-                throw new ArgumentOutOfRangeException(nameof(salonId));
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(salonId);
             if (string.IsNullOrWhiteSpace(position))
                 throw new ArgumentException("Вкажіть посаду працівника.", nameof(position));
 

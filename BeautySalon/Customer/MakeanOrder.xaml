@@ -5,7 +5,8 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
              mc:Ignorable="d"
-             d:DesignHeight="520" d:DesignWidth="640">
+             d:DesignHeight="530" d:DesignWidth="600"
+             Background="{StaticResource BgCanvasBrush}">
     
     <b:Interaction.Triggers>
         <b:EventTrigger EventName="Loaded">
@@ -14,13 +15,11 @@
     </b:Interaction.Triggers>
     <ScrollViewer VerticalScrollBarVisibility="Auto"
               HorizontalScrollBarVisibility="Disabled">
-        <Border  Margin="24"
-            Padding="28"
+        <Border Style="{StaticResource BeautySalonCard}"
+            Margin="10"
+            Padding="10"
             HorizontalAlignment="Center"
-            VerticalAlignment="Center"
-            BorderBrush="#DCE6F2"
-            BorderThickness="1"
-            CornerRadius="16">
+            VerticalAlignment="Center">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -31,23 +30,21 @@
                 <DockPanel Grid.Row="0" LastChildFill="False">
                     <StackPanel DockPanel.Dock="Left">
                         <TextBlock Text="Створити запис"
-                               FontSize="24"
-                               FontWeight="SemiBold"
-                               Foreground="#1E293B"/>
+                               Style="{StaticResource BeautySalonPageTitle}"/>
                         <TextBlock Text="Оберіть локацію, майстра, послугу та зручний слот"
                                FontSize="13"
-                               Foreground="#64748B"
+                               Foreground="{StaticResource InkSecondaryBrush}"
                                Margin="0,4,0,0"/>
                     </StackPanel>
 
                     <Border DockPanel.Dock="Right"
                         VerticalAlignment="Center"
                         Padding="10,5"
-                        Background="#EDF4FC"
+                        Background="{StaticResource SkySoftBrush}"
                         CornerRadius="999">
                         <TextBlock Text="{Binding LoadingMessage}"
                                FontSize="12"
-                               Foreground="#3B6EA5"/>
+                               Foreground="{StaticResource SkyAccentPressedBrush}"/>
                     </Border>
                 </DockPanel>
 
@@ -59,7 +56,7 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0">
-                        <TextBlock Text="Салон" FontWeight="Medium" Foreground="#334155"/>
+                        <TextBlock Text="Салон" Style="{StaticResource BeautySalonInputLabel}"/>
                         <ComboBox ItemsSource="{Binding Locations}"
                               DisplayMemberPath="DisplayName"
                               SelectedItem="{Binding SelectedLocation, Mode=TwoWay}"
@@ -67,16 +64,8 @@
                               Height="36"
                               VerticalContentAlignment="Center"
                               Margin="0,6,0,14"/>
-
-                        <TextBlock Text="Майстер" FontWeight="Medium" Foreground="#334155"/>
-                        <ComboBox ItemsSource="{Binding Workers}"
-                              DisplayMemberPath="FullName"
-                              SelectedItem="{Binding SelectedWorker, Mode=TwoWay}"
-                              Height="36"
-                              VerticalContentAlignment="Center"
-                              Margin="0,6,0,14"/>
-
-                        <TextBlock Text="Послуга" FontWeight="Medium" Foreground="#334155"/>
+                        
+                        <TextBlock Text="Послуга" Style="{StaticResource BeautySalonInputLabel}"/>
                         <ComboBox ItemsSource="{Binding Services}"
                               DisplayMemberPath="Name"
                               SelectedItem="{Binding SelectedService, Mode=TwoWay}"
@@ -84,31 +73,37 @@
                               VerticalContentAlignment="Center"
                               Margin="0,6,0,14"/>
 
+                        <TextBlock Text="Майстер" Style="{StaticResource BeautySalonInputLabel}"/>
+                        <ComboBox ItemsSource="{Binding Workers}"
+                               DisplayMemberPath="FullName"
+                               SelectedItem="{Binding SelectedWorker, Mode=TwoWay}"
+                               Height="36"
+                               VerticalContentAlignment="Center"
+                               Margin="0,6,0,14"/>
+
                         <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
                             Text="{Binding ErrorMessage}"
-                            Foreground="Firebrick"
-                            TextWrapping="Wrap"/>
+                            Style="{StaticResource InlineError}"/>
                         <TextBlock Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2"
                             Text="{Binding SuccessMessage}"
-                            Foreground="Green"
-                            TextWrapping="Wrap"/>
+                            Style="{StaticResource StatusSuccess}"/>
                     </StackPanel>
 
                     <Border Grid.Column="2"
-                        Background="#F8FAFC"
-                        BorderBrush="#E2E8F0"
+                        Background="{StaticResource PanelBrush}"
+                        BorderBrush="{StaticResource RuleBrush}"
                         BorderThickness="1"
                         CornerRadius="12"
                         Padding="16">
                         <StackPanel Width="260">
-                            <TextBlock Text="Дата" FontWeight="Medium" Foreground="#334155"/>
+                            <TextBlock Text="Дата" Style="{StaticResource BeautySalonInputLabel}"/>
                             <Calendar SelectedDate="{Binding AppointmentDate, Mode=TwoWay}"
                                   DisplayDateStart="{Binding Today, Mode=OneWay}"
                                   HorizontalAlignment="Center"
                                   Margin="0,8,0,14"/>
 
-                            <TextBlock Text="Час (HH:mm)" FontWeight="Medium" Foreground="#334155"/>
-                            <TextBox Text="{Binding StartTime, UpdateSourceTrigger=PropertyChanged}"
+                            <TextBlock Text="Час (HH:mm)" Style="{StaticResource BeautySalonInputLabel}"/>
+                            <TextBox Style="{StaticResource BeautySalonTextBox}" Text="{Binding StartTime, UpdateSourceTrigger=PropertyChanged}"
                                  MaxLength="5"
                                  Height="36"
                                  Padding="10,0"
@@ -121,7 +116,7 @@
                                 IsEnabled="{Binding IsReady}"
                                 Height="40"
                                 FontWeight="SemiBold"
-                                Background="LightBlue"
+                                Style="{StaticResource BeautySalonButtonPrimary}"
                                 Foreground="Black"
                                 BorderBrush="Transparent"
                                 Cursor="Hand"/>

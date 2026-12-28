@@ -5,41 +5,14 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
       mc:Ignorable="d"
-      d:DesignHeight="400" d:DesignWidth="760">
+      d:DesignHeight="400" d:DesignWidth="760"
+      Background="{StaticResource BgCanvasBrush}">
     <b:Interaction.Triggers>
         <b:EventTrigger EventName="Loaded">
             <b:InvokeCommandAction Command="{Binding LoadCommand}"/>
         </b:EventTrigger>
     </b:Interaction.Triggers>
-    <UserControl.Resources>
-        <Style TargetType="Border">
-            <Setter Property="BorderBrush" Value="LightBlue"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="5"/>
-        </Style>
-        <Style TargetType="Button">
-            <Setter Property="Background" Value="LightBlue"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="FontWeight" Value="DemiBold"/>
-            <Setter Property="Height" Value="32"/>
-            <Setter Property="Margin" Value="5"/>
-        </Style>
-        <Style TargetType="DataGrid">
-            <Setter Property="Background" Value="LightBlue"/>
-            <Setter Property="BorderBrush" Value="DarkBlue"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="RowBackground" Value="Azure"/>
-            <Setter Property="AlternatingRowBackground" Value="LightCyan"/>
-            <Setter Property="Foreground" Value="Black"/>
-            <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="RowHeight" Value="30"/>
-            <Setter Property="CanUserResizeColumns" Value="True"/>
-            <Setter Property="CanUserSortColumns" Value="True"/>
-            <Setter Property="Margin" Value="10"/>
-        </Style>
-    </UserControl.Resources>
-    <Border Padding="16">
+    <Border Style="{StaticResource BeautySalonCard}" Margin="20" Padding="20">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -47,17 +20,17 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <StackPanel Grid.Row="0" Margin="5">
-                <TextBlock Text="Скасування запису" FontSize="22" FontWeight="SemiBold"/>
-                <TextBlock Text="Можна скасувати лише майбутні записи зі статусом «Заплановано»." Foreground="#64748B" TextWrapping="Wrap"/>
-                <TextBlock Text="{Binding ErrorMessage}" Foreground="Firebrick" TextWrapping="Wrap"/>
-                <TextBlock Text="{Binding SuccessMessage}" Foreground="Green" TextWrapping="Wrap"/>
+                <TextBlock Text="Скасування запису" Style="{StaticResource BeautySalonPageTitle}"/>
+                <TextBlock Text="Можна скасувати лише майбутні записи зі статусом «Заплановано»." Foreground="{StaticResource InkSecondaryBrush}" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource InlineError}"/>
+                <TextBlock Text="{Binding SuccessMessage}" Style="{StaticResource StatusSuccess}"/>
             </StackPanel>
             <DataGrid Grid.Row="1" ItemsSource="{Binding Appointments}" SelectedItem="{Binding SelectedAppointment, Mode=TwoWay}" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Дата і час" Binding="{Binding StartTime, StringFormat={}{0:dd.MM.yyyy HH:mm}}"/>
                     <DataGridTextColumn Header="Послуги" Binding="{Binding Services}"/>
                     <DataGridTextColumn Header="Працівник" Binding="{Binding Workers}"/>
-                    <DataGridTextColumn Header="Сума" Binding="{Binding TotalPrice, StringFormat={}{0:N2}}"/>
+                    <DataGridTextColumn Header="Сума" Binding="{Binding TotalPrice, Converter={StaticResource UahCurrencyConverter}, StringFormat={}{0:N2}}"/>
                 </DataGrid.Columns>
             </DataGrid>
             <Button Grid.Row="2" Content="Скасувати обраний запис" Command="{Binding CancelCommand}" IsEnabled="{Binding IsReady}" HorizontalAlignment="Center" Width="220"/>

@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using BeautySalon.Stores;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace BeautySalon.ViewModels.CustomerViewModels;
@@ -8,13 +9,17 @@ public partial class CustomerWindowViewModel : ObservableObject
     [ObservableProperty]
     private ObservableObject _currentPageViewModel = null!;
 
+    public string CustomerName { get; }
+
     public CustomerWindowViewModel(
+        CurrentUserStore currentUserStore,
         BookAppointmentViewModel bookingViewModel,
         SeeAllMyOrdersViewModel ordersViewModel,
         DeleteOrderViewModel cancellationViewModel,
         CustomerStatisticViewModel statisticsViewModel,
         ChangeInfoViewModel profileViewModel)
     {
+        CustomerName = currentUserStore.User?.FullName ?? string.Empty;
         BookingViewModel = bookingViewModel;
         OrdersViewModel = ordersViewModel;
         CancellationViewModel = cancellationViewModel;

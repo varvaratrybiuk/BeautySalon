@@ -7,29 +7,9 @@
       xmlns:local="clr-namespace:BeautySalon"
       mc:Ignorable="d"
       >
-    <UserControl.Resources>
-        <Style TargetType="TextBlock">
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Margin" Value="0,8,0,4"/>
-        </Style>
-        <Style x:Key="InlineError" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#B42318"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="Margin" Value="0,3,0,0"/>
-        </Style>
-        <Style TargetType="Button">
-            <Setter Property="Padding" Value="8,5"/>
-            <Setter Property="Margin" Value="0,12,0,0"/>
-            <Setter Property="Width" Value="180"/>
-            <Setter Property="Background" Value="LightBlue"/>
-            <Setter Property="HorizontalAlignment" Value="Center"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-        </Style>
-    </UserControl.Resources>
-
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="20" HorizontalAlignment="Center">
+        <StackPanel MaxWidth="456" Margin="16,8" HorizontalAlignment="Center">
+            <TextBlock Text="Створити акаунт" Style="{StaticResource BeautySalonPageTitle}" HorizontalAlignment="Center" TextAlignment="Center"/>
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -38,81 +18,53 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="Ім'я:"/>
-                    <TextBox x:Name="firstname" Height="30" Padding="5"
+                    <TextBlock Text="Ім'я:" Style="{StaticResource BeautySalonInputLabel}"/>
+                    <TextBox x:Name="firstname" Style="{StaticResource BeautySalonTextBox}" Height="38"
                          Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}"/>
                     <TextBlock Style="{StaticResource InlineError}"
                            Text="{Binding [FirstName]}" TextWrapping="Wrap"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="2">
-                    <TextBlock Text="Прізвище:"/>
-                    <TextBox x:Name="lastname" Height="30" Padding="5"
+                    <TextBlock Text="Прізвище:" Style="{StaticResource BeautySalonInputLabel}"/>
+                    <TextBox x:Name="lastname" Style="{StaticResource BeautySalonTextBox}" Height="38"
                          Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}"/>
                     <TextBlock Style="{StaticResource InlineError}"
                            Text="{Binding [LastName]}" TextWrapping="Wrap"/>
                 </StackPanel>
             </Grid>
 
-            <TextBlock Text="Номер телефону:"/>
+            <TextBlock Text="Номер телефону:" Style="{StaticResource BeautySalonInputLabel}"/>
             <xctk:MaskedTextBox x:Name="phonenumber" Mask="+380 00-000-00-00" PromptChar="_"
-                            Height="30" VerticalContentAlignment="Center"
+                            Style="{StaticResource BeautySalonMaskedTextBox}"
                             Text="{Binding PhoneNumber, UpdateSourceTrigger=LostFocus}"/>
             <TextBlock Style="{StaticResource InlineError}" Text="{Binding [PhoneNumber]}"/>
 
-            <TextBlock Text="День народження:"/>
-            <DatePicker x:Name="birthday" Height="30"
+            <TextBlock Text="День народження:" Style="{StaticResource BeautySalonInputLabel}"/>
+            <DatePicker x:Name="birthday" Style="{StaticResource BeautySalonDatePicker}"
                     SelectedDate="{Binding BirthDate, UpdateSourceTrigger=PropertyChanged}"/>
             <TextBlock Style="{StaticResource InlineError}" Text="{Binding [BirthDate]}"/>
 
-            <TextBlock Text="Пароль:"/>
+            <TextBlock Text="Пароль:" Style="{StaticResource BeautySalonInputLabel}"/>
             <Grid>
-                <PasswordBox x:Name="PasswordInput" Height="30" Padding="5"
-                             PasswordChanged="PasswordInput_PasswordChanged">
-                    <PasswordBox.Style>
-                        <Style TargetType="PasswordBox">
-                            <Setter Property="Visibility" Value="Visible"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding ShowPassword}" Value="True">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </PasswordBox.Style>
-                </PasswordBox>
-                <TextBox x:Name="VisiblePasswordInput" Height="30" Padding="5"
-                         Text="{Binding Password, UpdateSourceTrigger=PropertyChanged}">
-                    <TextBox.Style>
-                        <Style TargetType="TextBox">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding ShowPassword}" Value="True">
-                                    <Setter Property="Visibility" Value="Visible"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBox.Style>
-                </TextBox>
+                <PasswordBox x:Name="PasswordInput"
+                             Style="{StaticResource BeautySalonPasswordInput}"
+                             PasswordChanged="PasswordInput_PasswordChanged"/>
+                <TextBox x:Name="VisiblePasswordInput"
+                         Style="{StaticResource BeautySalonVisiblePasswordInput}"
+                         Text="{Binding Password, UpdateSourceTrigger=PropertyChanged}"/>
             </Grid>
             <ToggleButton IsChecked="{Binding ShowPassword, UpdateSourceTrigger=PropertyChanged}"
-                          Checked="PasswordVisibility_Changed" Unchecked="PasswordVisibility_Changed"
-                          HorizontalAlignment="Left" Margin="0,4,0,0">
-                <ToggleButton.Style>
-                    <Style TargetType="ToggleButton">
-                        <Setter Property="Content" Value="Показати пароль"/>
-                        <Style.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter Property="Content" Value="Приховати пароль"/>
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </ToggleButton.Style>
-            </ToggleButton>
+                          Checked="PasswordVisibility_Changed"
+                          Unchecked="PasswordVisibility_Changed"
+                          Style="{StaticResource BeautySalonPasswordVisibilityToggle}"
+                          HorizontalAlignment="Right"
+                          Margin="0,4,0,0"/>
             <TextBlock Style="{StaticResource InlineError}" Text="{Binding [Password]}"/>
 
             <TextBlock Style="{StaticResource InlineError}" Text="{Binding ErrorMessage}"
                    TextAlignment="Center" Margin="0,10,0,0"/>
-            <Button x:Name="RegMe" Content="Зареєструвати" Command="{Binding RegisterCommand}"/>
+            <Button x:Name="RegMe" Content="Зареєструвати" Command="{Binding RegisterCommand}" Style="{StaticResource BeautySalonAuthAction}"/>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

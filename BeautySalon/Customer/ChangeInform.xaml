@@ -3,42 +3,17 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
       xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
       mc:Ignorable="d"
-      d:DesignHeight="340" d:DesignWidth="500">
+      d:DesignHeight="340" d:DesignWidth="500"
+      Background="{StaticResource BgCanvasBrush}">
     <b:Interaction.Triggers>
         <b:EventTrigger EventName="Loaded">
             <b:InvokeCommandAction Command="{Binding LoadCommand}"/>
         </b:EventTrigger>
     </b:Interaction.Triggers>
-    <UserControl.Resources>
-        <Style TargetType="Border">
-            <Setter Property="BorderBrush" Value="LightBlue"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="5"/>
-        </Style>
-        <Style TargetType="TextBox">
-            <Setter Property="Width" Value="220"/>
-            <Setter Property="Height" Value="28"/>
-            <Setter Property="HorizontalAlignment" Value="Left"/>
-            <Setter Property="Margin" Value="5"/>
-        </Style>
-        <Style TargetType="DatePicker">
-            <Setter Property="Width" Value="220"/>
-            <Setter Property="Height" Value="30"/>
-            <Setter Property="HorizontalAlignment" Value="Left"/>
-            <Setter Property="Margin" Value="5"/>
-        </Style>
-        <Style TargetType="Button">
-            <Setter Property="Background" Value="LightBlue"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="FontWeight" Value="DemiBold"/>
-        </Style>
-        <Style TargetType="TextBlock">
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-    </UserControl.Resources>
-    <Border Padding="20">
+    <Border Style="{StaticResource BeautySalonCard}" Margin="20" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Top" Width="520">
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
@@ -56,7 +31,7 @@
 
             <TextBlock Grid.Row="0" Grid.Column="0" Text="Ім'я" VerticalAlignment="Center"/>
             <StackPanel Grid.Row="0" Grid.Column="1">
-                <TextBox Text="{Binding FirstName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
+                <TextBox Style="{StaticResource BeautySalonTextBox}" Text="{Binding FirstName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
                     MaxLength="25"
                     IsEnabled="{Binding IsReady}"/>
                 <TextBlock
@@ -66,7 +41,7 @@
 
             <TextBlock Grid.Row="1" Grid.Column="0" Text="Прізвище" VerticalAlignment="Center"/>
             <StackPanel Grid.Row="1" Grid.Column="1">
-                <TextBox Text="{Binding LastName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
+                <TextBox Style="{StaticResource BeautySalonTextBox}" Text="{Binding LastName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
              MaxLength="50"
              IsEnabled="{Binding IsReady}"/>
                 <TextBlock
@@ -76,7 +51,7 @@
 
             <TextBlock Grid.Row="2" Grid.Column="0" Text="Номер телефону" VerticalAlignment="Center"/>
             <StackPanel Grid.Row="2" Grid.Column="1">
-                <TextBox Text="{Binding PhoneNumber, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnNotifyDataErrors=True}"
+                <xctk:MaskedTextBox Style="{StaticResource BeautySalonTextBox}" Mask="+380 00-000-00-00" PromptChar="_" Text="{Binding PhoneNumber, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnNotifyDataErrors=True}"
              MaxLength="50"
              IsEnabled="{Binding IsReady}"/>
                 <TextBlock
@@ -86,7 +61,7 @@
 
             <TextBlock Grid.Row="3" Grid.Column="0" Text="Дата народження" VerticalAlignment="Center"/>
             <StackPanel Grid.Row="3" Grid.Column="1">
-                <DatePicker SelectedDate="{Binding BirthDate, Mode=TwoWay, ValidatesOnNotifyDataErrors=True}"
+                <DatePicker Style="{StaticResource BeautySalonDatePicker}" SelectedDate="{Binding BirthDate, Mode=TwoWay, ValidatesOnNotifyDataErrors=True}"
                 IsEnabled="{Binding IsReady}"/>
                 <TextBlock
                Text="{Binding [BirthDate]}"
@@ -95,12 +70,10 @@
 
             <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
            Text="{Binding ErrorMessage}"
-           Foreground="Firebrick"
-           TextWrapping="Wrap"/>
+           Style="{StaticResource InlineError}"/>
             <TextBlock Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2"
            Text="{Binding SuccessMessage}"
-           Foreground="Green"
-           TextWrapping="Wrap"/>
+           Style="{StaticResource StatusSuccess}"/>
             <Button Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2" Content="Оновити дані" Width="180" Height="32" Command="{Binding SaveCommand}" IsEnabled="{Binding IsReady}" HorizontalAlignment="Center"/>
         </Grid>
     </Border>

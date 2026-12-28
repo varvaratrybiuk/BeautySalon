@@ -24,14 +24,47 @@
             </DataTemplate>
         </Grid.Resources>
 
-        <DockPanel Grid.Row="0" Background="#F1F5F9" LastChildFill="False">
-            <TextBlock Text="{Binding WorkerName}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0"/>
-            <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
-                <Button Content="Мій графік" Command="{Binding ShowScheduleCommand}" Margin="4" Padding="10,6"/>
-                <Button Content="Створити запис" Command="{Binding ShowAddAppointmentCommand}" Margin="4" Padding="10,6"/>
-                <Button Content="Статистика" Command="{Binding ShowStatisticsCommand}" Margin="4" Padding="10,6"/>
-            </WrapPanel>
-        </DockPanel>
+        <Border Grid.Row="0"
+        Background="{StaticResource SurfaceBrush}"
+        BorderBrush="{StaticResource RuleStrongBrush}"
+        BorderThickness="0,0,0,2"
+        Padding="24,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="260"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0"
+                    VerticalAlignment="Center"
+                    Margin="0,0,24,0">
+                    <TextBlock Text="Панель працівника"
+                       Style="{StaticResource BeautySalonTitle}"
+                       FontSize="28"
+                       TextWrapping="Wrap"
+                       Margin="0"/>
+                    <TextBlock Text="{Binding WorkerName, StringFormat=Працівник: {0}}"
+                       Style="{StaticResource BeautySalonLabel}"
+                       TextWrapping="Wrap"
+                       Margin="0,3,0,0"/>
+                </StackPanel>
+
+                <UniformGrid Grid.Column="1" Columns="3" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Content="Мій графік"
+                    Command="{Binding ShowScheduleCommand}"
+                    Style="{StaticResource BeautySalonButtonPrimary}"
+                    Margin="0,0,8,0"/>
+                    <Button Content="Створити запис"
+                    Command="{Binding ShowAddAppointmentCommand}"
+                    Style="{StaticResource BeautySalonButtonSecondary}"
+                    Margin="0,0,8,0"/>
+                    <Button Content="Статистика"
+                    Command="{Binding ShowStatisticsCommand}"
+                            Style="{StaticResource BeautySalonButtonSecondary}"
+                            Margin="0"/>
+                    </UniformGrid>
+            </Grid>
+        </Border>
         <ContentControl Grid.Row="1" Content="{Binding CurrentPageViewModel}"/>
     </Grid>
 </UserControl>

@@ -21,6 +21,9 @@ public partial class SeeAllMyOrdersViewModel : ObservableObject
     private DateTime? _selectedDate;
 
     [ObservableProperty]
+    private IReadOnlyList<DateTime> _busyDates = [];
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsReady))]
     private bool _isBusy;
 
@@ -47,7 +50,7 @@ public partial class SeeAllMyOrdersViewModel : ObservableObject
             var result = await _appointmentService.GetCustomerAppointmentsAsync(cancellationToken);
             if (!result.IsSuccess)
             {
-                ErrorMessage = result.Error!.Message;
+                ErrorMessage = result.Error.Message;
                 return;
             }
 
@@ -69,6 +72,13 @@ public partial class SeeAllMyOrdersViewModel : ObservableObject
 
     private void ApplyDateFilter()
     {
+        BusyDates = [.. _allAppointments
+            .Where(appointment => appointment.Status == AppointmentStatus.Booked)
+            .Select(appointment => appointment.StartTime.Date)
+            .Distinct()
+            .OrderBy(date => date)];
+
+
         var appointments = SelectedDate is null
             ? _allAppointments
             : _allAppointments.Where(appointment => appointment.StartTime.Date == SelectedDate.Value.Date).ToArray();

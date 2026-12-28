@@ -29,16 +29,68 @@
             </DataTemplate>
         </Grid.Resources>
 
-        <DockPanel Grid.Row="0" Background="#F1F5F9" LastChildFill="False">
-            <TextBlock Text="Керування салоном" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0"/>
-            <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
-                <Button Content="Додати працівника" Command="{Binding ShowAddWorkerCommand}" Margin="4" Padding="10,6"/>
-                <Button Content="Статистика" Command="{Binding ShowStatisticsCommand}" Margin="4" Padding="10,6"/>
-                <Button Content="Оновити працівника" Command="{Binding ShowUpdateWorkerCommand}" Margin="4" Padding="10,6"/>
-                <Button Content="Деактивувати працівника" Command="{Binding ShowDeleteWorkerCommand}" Margin="4" Padding="10,6"/>
-                <Button Content="Оновити ціни" Command="{Binding ShowUpdatePriceCommand}" Margin="4" Padding="10,6"/>
-            </WrapPanel>
-        </DockPanel>
+        <Border Grid.Row="0"
+        Background="{StaticResource SurfaceBrush}"
+        BorderBrush="{StaticResource RuleStrongBrush}"
+        BorderThickness="0,0,0,2"
+        Padding="24,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0"
+                    VerticalAlignment="Center"
+                    Margin="0,0,24,0">
+                    <TextBlock Text="Керування салоном"
+                       Style="{StaticResource BeautySalonTitle}"
+                       FontSize="28"
+                       TextWrapping="Wrap"
+                       Margin="0"/>
+                </StackPanel>
+
+                <Grid Grid.Column="1"
+                      HorizontalAlignment="Right"
+                      VerticalAlignment="Center">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Row="0" Grid.Column="0"
+                        Content="Додати працівника"
+                        Command="{Binding ShowAddWorkerCommand}"
+                        Style="{StaticResource BeautySalonButtonPrimary}"
+                        Margin="0,0,8,8"/>
+                    <Button Grid.Row="0" Grid.Column="1"
+                        Content="Статистика"
+                        Command="{Binding ShowStatisticsCommand}"
+                        Style="{StaticResource BeautySalonButtonSecondary}"
+                        Margin="0,0,8,8"/>
+                    <Button Grid.Row="0" Grid.Column="2"
+                        Content="Оновити працівника"
+                        Command="{Binding ShowUpdateWorkerCommand}"
+                        Style="{StaticResource BeautySalonButtonSecondary}"
+                        Margin="0,0,0,8"/>
+
+                    <Button Grid.Row="1" Grid.Column="0"
+                        Content="Деактивувати працівника"
+                        Command="{Binding ShowDeleteWorkerCommand}"
+                        Style="{StaticResource BeautySalonButtonSecondary}"
+                        Margin="0,0,8,0"/>
+                    <Button Grid.Row="1" Grid.Column="1"
+                        Content="Оновити ціни"
+                        Command="{Binding ShowUpdatePriceCommand}"
+                        Style="{StaticResource BeautySalonButtonSecondary}"
+                        Margin="0"/>
+                </Grid>
+            </Grid>
+        </Border>
         <ContentControl Grid.Row="1" Content="{Binding CurrentPageViewModel}"/>
     </Grid>
 </UserControl>

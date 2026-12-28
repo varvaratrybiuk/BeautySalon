@@ -3,43 +3,17 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:controls="clr-namespace:BeautySalon.Controls"
       xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
       mc:Ignorable="d"
-      d:DesignHeight="420" d:DesignWidth="800">
+      d:DesignHeight="420" d:DesignWidth="800"
+      Background="{StaticResource BgCanvasBrush}">
     <b:Interaction.Triggers>
         <b:EventTrigger EventName="Loaded">
             <b:InvokeCommandAction Command="{Binding LoadCommand}"/>
         </b:EventTrigger>
     </b:Interaction.Triggers>
-    <UserControl.Resources>
-        <Style TargetType="Border">
-            <Setter Property="BorderBrush" Value="LightBlue"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="5"/>
-        </Style>
-        <Style TargetType="Button">
-            <Setter Property="Background" Value="LightBlue"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="FontWeight" Value="DemiBold"/>
-            <Setter Property="Height" Value="32"/>
-            <Setter Property="Margin" Value="5"/>
-        </Style>
-        <Style TargetType="DataGrid">
-            <Setter Property="Background" Value="LightBlue"/>
-            <Setter Property="BorderBrush" Value="DarkBlue"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="RowBackground" Value="Azure"/>
-            <Setter Property="AlternatingRowBackground" Value="LightCyan"/>
-            <Setter Property="Foreground" Value="Black"/>
-            <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="RowHeight" Value="30"/>
-            <Setter Property="CanUserResizeColumns" Value="True"/>
-            <Setter Property="CanUserSortColumns" Value="True"/>
-            <Setter Property="Margin" Value="10"/>
-        </Style>
-    </UserControl.Resources>
-    <Border Padding="16">
+    <Border Style="{StaticResource BeautySalonCard}" Margin="20" Padding="20">
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
@@ -51,13 +25,15 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
             <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Margin="5">
-                <TextBlock Text="Мої записи" FontSize="22" FontWeight="SemiBold"/>
-                <TextBlock Text="Оберіть дату або перегляньте всю історію записів." Foreground="#64748B"/>
-                <TextBlock Text="{Binding ErrorMessage}" Foreground="Firebrick" TextWrapping="Wrap"/>
+                <TextBlock Text="Мої записи" Style="{StaticResource BeautySalonPageTitle}"/>
+                <TextBlock Text="Оберіть дату або перегляньте всю історію записів." Foreground="{StaticResource InkSecondaryBrush}"/>
+                <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource InlineError}"/>
             </StackPanel>
             <StackPanel Grid.Row="1" Grid.Column="0" Margin="5">
                 <TextBlock Text="Фільтр за датою"/>
-                <Calendar SelectedDate="{Binding SelectedDate, Mode=TwoWay}" IsEnabled="{Binding IsReady}"/>
+                <Calendar SelectedDate="{Binding SelectedDate, Mode=TwoWay}" IsEnabled="{Binding IsReady}"
+                          controls:CalendarHighlight.HighlightedDates="{Binding BusyDates}"
+                          controls:CalendarHighlight.HighlightBrush="{StaticResource SkySoftBrush}"/>
                 <Button Content="Переглянути всі записи" Command="{Binding ShowAllCommand}" IsEnabled="{Binding IsReady}"/>
             </StackPanel>
             <DataGrid Grid.Row="1" Grid.Column="1" Grid.RowSpan="2" ItemsSource="{Binding Appointments}" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False">
@@ -65,7 +41,7 @@
                     <DataGridTextColumn Header="Дата і час" Binding="{Binding StartTime, StringFormat={}{0:dd.MM.yyyy HH:mm}}"/>
                     <DataGridTextColumn Header="Послуги" Binding="{Binding Services}"/>
                     <DataGridTextColumn Header="Працівник" Binding="{Binding Workers}"/>
-                    <DataGridTextColumn Header="Сума" Binding="{Binding TotalPrice, StringFormat={}{0:N2}}"/>
+                    <DataGridTextColumn Header="Сума" Binding="{Binding TotalPrice, Converter={StaticResource UahCurrencyConverter}, StringFormat={}{0:N2}}"/>
                     <DataGridTextColumn Header="Статус" Binding="{Binding StatusText}"/>
                 </DataGrid.Columns>
             </DataGrid>

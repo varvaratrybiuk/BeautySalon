@@ -19,7 +19,7 @@ namespace BeautySalonDB.Repositories
                 .AsNoTracking()
                 .SingleOrDefaultAsync(
                     user => user.PhoneNumber == phoneNumber
-                        && (user.Role == BeautySalonDB.Enum.UserRole.Manager
+                        && (user.Role == Enum.UserRole.Manager
                             || (user.SalonWorker != null && user.SalonWorker.IsActive)
                             || (user.Customer != null && user.Customer.IsActive)),
                     cancellationToken);

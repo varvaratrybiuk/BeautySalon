@@ -13,55 +13,9 @@
         <DataTemplate DataType="{x:Type vms:RegistrationViewModel}">
             <views:RegPage/>
         </DataTemplate>
-
-        <Style TargetType="Button">
-            <Setter Property="MinWidth" Value="150"/>
-            <Setter Property="MinHeight" Value="34"/>
-            <Setter Property="Padding" Value="12,6"/>
-            <Setter Property="Margin" Value="5"/>
-            <Setter Property="Background" Value="LightBlue"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Root" CornerRadius="8"
-                            Background="{TemplateBinding Background}"
-                            Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center"
-                                          VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Opacity" Value="0.8"/>
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Root" Property="BorderBrush" Value="SteelBlue"/>
-                                <Setter TargetName="Root" Property="BorderThickness" Value="2"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Root" Property="Opacity" Value="0.4"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style TargetType="TextBox">
-            <Setter Property="MinHeight" Value="30"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-        <Style TargetType="PasswordBox">
-            <Setter Property="MinHeight" Value="30"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-        <Style TargetType="DatePicker">
-            <Setter Property="MinHeight" Value="30"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
     </UserControl.Resources>
 
-    <Border>
+    <Border Background="{StaticResource BgCanvasBrush}">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -69,18 +23,17 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <Button x:Name="Closeme" Content="✕" Click="close_click"
-                HorizontalAlignment="Right" Background="Transparent"
-                MinWidth="30" MinHeight="30" Padding="0" Margin="0"/>
-
-            <WrapPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,4,0,12">
-                <Button Content="Я вже маю акаунт" Command="{Binding ShowLoginCommand}"/>
-                <Button Content="Ще не маю акаунту" Command="{Binding ShowRegistrationCommand}"/>
+          
+            <WrapPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,12,0,12">
+                <Button Content="Я вже маю акаунт" Command="{Binding ShowLoginCommand}" MinWidth="170" Margin="0,0,8,0"/>
+                <Button Content="Ще не маю акаунту" Command="{Binding ShowRegistrationCommand}" Style="{StaticResource BeautySalonButtonSecondary}" MinWidth="170" Margin="0,0,0,0"/>
             </WrapPanel>
 
-            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-                <ContentControl MaxWidth="650" Focusable="False"
-                Content="{Binding CurrentViewModel, ValidatesOnNotifyDataErrors=False}"/>
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <Border Width="520" VerticalAlignment="Top" Margin="24,8,24,24" Padding="32,24">
+                    <ContentControl Focusable="False"
+                        Content="{Binding CurrentViewModel, ValidatesOnNotifyDataErrors=False}"/>
+                </Border>
             </ScrollViewer>
         </Grid>
     </Border>

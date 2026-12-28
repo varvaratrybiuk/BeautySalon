@@ -11,20 +11,24 @@
         xmlns:customerViews="clr-namespace:BeautySalon.Customer"
         xmlns:managerViews="clr-namespace:BeautySalon.Manager"
         mc:Ignorable="d"
-        Title="Салон краси" SizeToContent="WidthAndHeight" HorizontalAlignment="Center" WindowStyle="None" WindowStartupLocation="CenterScreen">
+        Title="Салон краси"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        ResizeMode="NoResize">
     <Window.Resources>
         <Style TargetType="Border">
-            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
         </Style>
         <Style TargetType="TextBlock">
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="FontWeight" Value="DemiBold"/>
-        </Style>
-        <Style TargetType="ComboBox">
-            <Setter Property="Margin" Value="5"/>
+            <Setter Property="FontFamily" Value="Segoe UI, Arial, sans-serif"/>
         </Style>
     </Window.Resources>
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
         <Grid.Resources>
             <DataTemplate DataType="{x:Type vms:GreetingViewModel}">
                 <views:GreetingView />
@@ -40,6 +44,19 @@
             </DataTemplate>
         </Grid.Resources>
 
-        <ContentControl Content="{Binding CurrentViewModel}" />
+        <Border Grid.Row="0" Background="{StaticResource InkPrimaryBrush}" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <Grid>
+                <TextBlock Text="САЛОН КРАСИ" Foreground="{StaticResource SurfaceBrush}"
+                           FontFamily="Segoe UI, Arial, sans-serif" FontSize="12" FontWeight="SemiBold"
+                           VerticalAlignment="Center" Margin="14,0,0,0"/>
+                <Button Content="✕" Click="CloseButton_Click"
+                        HorizontalAlignment="Right" Width="40" Height="40"
+                        Style="{StaticResource BeautySalonWindowCloseButton}"
+                        BorderBrush="Transparent" BorderThickness="0" Padding="0"
+                        Background="Transparent" Foreground="#FFFFFF" FontSize="15"/>
+            </Grid>
+        </Border>
+
+        <ContentControl Grid.Row="1" Content="{Binding CurrentViewModel}" />
     </Grid>
 </Window>
