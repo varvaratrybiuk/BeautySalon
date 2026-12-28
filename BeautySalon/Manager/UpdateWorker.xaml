@@ -5,7 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             mc:Ignorable="d" d:DesignHeight="460" d:DesignWidth="720">
+             mc:Ignorable="d" d:DesignHeight="460" d:DesignWidth="720" Background="{StaticResource BgCanvasBrush}">
     <b:Interaction.Triggers>
         <b:EventTrigger EventName="Loaded"><b:InvokeCommandAction Command="{Binding LoadCommand}"/></b:EventTrigger>
     </b:Interaction.Triggers>
@@ -55,7 +55,8 @@
 
             <TextBlock Grid.Row="4" Text="Телефон" VerticalAlignment="Center" Margin="5"/>
             <StackPanel Grid.Row="4" Grid.Column="1" Margin="5">
-                <xctk:MaskedTextBox Style="{StaticResource BeautySalonTextBox}" Mask="+380 00-000-00-00" PromptChar="_" Text="{Binding PhoneNumber, UpdateSourceTrigger=LostFocus, ValidatesOnNotifyDataErrors=True}"
+                <xctk:MaskedTextBox Style="{StaticResource BeautySalonTextBox}" Mask="+380 00-000-00-00" PromptChar="_" 
+                 Text="{Binding PhoneNumber, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnNotifyDataErrors=True, Converter={StaticResource UkrainianPhoneNumberConverter}}"
                  MaxLength="50"
                  IsEnabled="{Binding IsReady}"/>
                 <TextBlock Text="{Binding [PhoneNumber]}"/>
@@ -64,7 +65,7 @@
             <TextBlock Grid.Row="5" Text="Дата народження" VerticalAlignment="Center" Margin="5"/>
             <StackPanel Grid.Row="5" Grid.Column="1" Margin="5">
                 <DatePicker SelectedDate="{Binding BirthDate, Mode=TwoWay, ValidatesOnNotifyDataErrors=True}"
-                    DisplayDateEnd="{Binding LatestBirthDate}"
+                    DisplayDateEnd="{Binding LatestBirthDate, Mode=OneWay}"
                     IsEnabled="{Binding IsReady}"/>
                 <TextBlock Text="{Binding [BirthDate]}"/>
             </StackPanel>

@@ -4,6 +4,8 @@ namespace BeautySalon.ViewModels;
 
 public abstract record BaseStatisticRow(DateTime StartTime, AppointmentStatus Status)
 {
+    public int DiscountPercent { get; init; }
+
     public string StatusText => Status switch
     {
         AppointmentStatus.Booked => "Заплановано",
@@ -54,8 +56,8 @@ public sealed record WorkerAppointmentRow(
     decimal Price,
     AppointmentStatus Status) : BaseStatisticRow(StartTime, Status);
 
-public sealed record ManagerWorkerAverageRow(
+public sealed record ManagerWorkerRow(
     int WorkerId,
     string ServiceName,
     string WorkerName,
-    decimal AveragePrice);
+    decimal Price);

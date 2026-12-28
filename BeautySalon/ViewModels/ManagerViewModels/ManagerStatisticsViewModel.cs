@@ -25,7 +25,16 @@ public partial class ManagerStatisticsViewModel : ObservableObject
     public ObservableCollection<ManagerStatisticsOption> Options { get; } = [];
     public ObservableCollection<ManagerCustomerStatisticsRow> Rows { get; } = [];
     public IAsyncRelayCommand LoadCommand { get; }
-    public IReadOnlyList<ManagerStatisticsCategory> Categories { get; } = Enum.GetValues<ManagerStatisticsCategory>();
+    public IReadOnlyDictionary<ManagerStatisticsCategory, string> Categories { get; } =
+    Enum.GetValues<ManagerStatisticsCategory>()
+        .ToDictionary(c => c, ToUkrainianName);
+
+    private static string ToUkrainianName(ManagerStatisticsCategory category) => category switch
+    {
+        ManagerStatisticsCategory.Salon => "Салон",
+        ManagerStatisticsCategory.Customer => "Клієнт",
+        _ => throw new ArgumentOutOfRangeException(nameof(category), category, null)
+    };
 
     [ObservableProperty]
     private ManagerStatisticsCategory _selectedCategory;
@@ -113,6 +122,7 @@ public partial class ManagerStatisticsViewModel : ObservableObject
                 appointment.StartTime,
                 appointment.Status,
                 appointment.CustomerId,
+                appointment.DiscountPercent,
                 item.SalonWorker.SalonId,
                 ServiceName = item.Service.Name,
                 WorkerName = item.SalonWorker.User.ToString(),
@@ -125,7 +135,10 @@ public partial class ManagerStatisticsViewModel : ObservableObject
 
         var selectedRecords = records.OrderByDescending(record => record.StartTime).ToArray();
         foreach (var record in selectedRecords)
-            Rows.Add(new ManagerCustomerStatisticsRow(record.ServiceName, record.WorkerName, record.StartTime, record.Price, record.Status));
+            Rows.Add(new ManagerCustomerStatisticsRow(record.ServiceName, record.WorkerName, record.StartTime, record.Price, record.Status)
+            {
+                DiscountPercent = record.DiscountPercent
+            });
 
         if (selectedRecords.Length > 0)
             AveragePrice = selectedRecords.Average(record => record.Price);

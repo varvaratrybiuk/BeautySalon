@@ -26,21 +26,29 @@ namespace BeautySalonDB.Models
             DateTime startTime,
             int serviceId,
             int salonWorkerId,
-            decimal price)
+            decimal price,
+            int discountPercent)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(customerId);
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(serviceId);
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(salonWorkerId);
             ArgumentOutOfRangeException.ThrowIfNegative(price);
+            ArgumentOutOfRangeException.ThrowIfNegative(discountPercent);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(discountPercent, 100);
+
+            var discountedPrice = decimal.Round(
+                price * (100 - discountPercent) / 100m,
+                2,
+                MidpointRounding.AwayFromZero);
 
             var appointment = new Appointment
             {
                 CustomerId = customerId,
                 StartTime = startTime,
-                DiscountPercent = 0,
+                DiscountPercent = discountPercent,
                 Status = AppointmentStatus.Booked
             };
-            appointment._appointmentServices.Add(AppointmentService.Create(serviceId, salonWorkerId, price));
+            appointment._appointmentServices.Add(AppointmentService.Create(serviceId, salonWorkerId, discountedPrice));
             return appointment;
         }
 

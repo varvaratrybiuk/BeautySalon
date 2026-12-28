@@ -1,23 +1,26 @@
-﻿using BeautySalon.Stores;
+﻿using BeautySalon.Navigation;
+using BeautySalon.Services;
+using BeautySalon.Stores;
+using BeautySalon.ViewModels.AuthViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace BeautySalon.ViewModels.CustomerViewModels;
 
-public partial class CustomerWindowViewModel : ObservableObject
+public partial class CustomerWindowViewModel : BaseWindowViewModel
 {
-    [ObservableProperty]
-    private ObservableObject _currentPageViewModel = null!;
 
     public string CustomerName { get; }
 
     public CustomerWindowViewModel(
         CurrentUserStore currentUserStore,
+        IAuthenticationService authenticationService,
+        INavigator<GreetingViewModel> greetingNavigator,
         BookAppointmentViewModel bookingViewModel,
         SeeAllMyOrdersViewModel ordersViewModel,
         DeleteOrderViewModel cancellationViewModel,
         CustomerStatisticViewModel statisticsViewModel,
-        ChangeInfoViewModel profileViewModel)
+        ChangeInfoViewModel profileViewModel) : base(authenticationService, greetingNavigator)
     {
         CustomerName = currentUserStore.User?.FullName ?? string.Empty;
         BookingViewModel = bookingViewModel;
@@ -48,4 +51,5 @@ public partial class CustomerWindowViewModel : ObservableObject
 
     [RelayCommand]
     private void ShowProfile() => CurrentPageViewModel = ProfileViewModel;
+
 }

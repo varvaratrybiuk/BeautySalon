@@ -83,12 +83,18 @@
                         Command="{Binding ShowDeleteWorkerCommand}"
                         Style="{StaticResource BeautySalonButtonSecondary}"
                         Margin="0,0,8,0"/>
-                    <Button Grid.Row="1" Grid.Column="1"
-                        Content="Оновити ціни"
-                        Command="{Binding ShowUpdatePriceCommand}"
-                        Style="{StaticResource BeautySalonButtonSecondary}"
-                        Margin="0"/>
-                </Grid>
+                        <Button Grid.Row="1" Grid.Column="1"
+                            Content="Оновити ціни"
+                            Command="{Binding ShowUpdatePriceCommand}"
+                            Style="{StaticResource BeautySalonButtonSecondary}"
+                            Margin="0,0,8,0"/>
+                        <Button Grid.Row="1" Grid.Column="2"
+                            Content="Вийти"
+                            Background="PaleVioletRed"
+                            Command="{Binding LogoutCommand}"
+                            Style="{StaticResource BeautySalonButtonSecondary}"
+                            Margin="0"/>
+                    </Grid>
             </Grid>
         </Border>
         <ContentControl Grid.Row="1" Content="{Binding CurrentPageViewModel}"/>

@@ -119,7 +119,10 @@ public partial class DeleteOrderViewModel : ObservableObject
                 string.Join(", ", appointment.AppointmentServices.Select(item => item.Service.Name)),
                 string.Join(", ", appointment.AppointmentServices.Select(item => item.SalonWorker.User.ToString()).Distinct()),
                 appointment.AppointmentServices.Sum(item => item.Price),
-                appointment.Status));
+                appointment.Status)
+            {
+                DiscountPercent = appointment.DiscountPercent
+            });
         }
     }
 }

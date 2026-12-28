@@ -182,7 +182,10 @@ public partial class WorkerScheduleViewModel : ObservableObject
                     appointment.Customer.User.ToString(),
                     item.Service.Name,
                     item.Price,
-                    appointment.Status));
+                    appointment.Status)
+                {
+                    DiscountPercent = appointment.DiscountPercent
+                });
             }
         }
 

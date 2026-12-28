@@ -51,7 +51,7 @@
 
             <TextBlock Grid.Row="2" Grid.Column="0" Text="Номер телефону" VerticalAlignment="Center"/>
             <StackPanel Grid.Row="2" Grid.Column="1">
-                <xctk:MaskedTextBox Style="{StaticResource BeautySalonTextBox}" Mask="+380 00-000-00-00" PromptChar="_" Text="{Binding PhoneNumber, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnNotifyDataErrors=True}"
+                <xctk:MaskedTextBox Style="{StaticResource BeautySalonTextBox}" Mask="+380 00-000-00-00" PromptChar="_" Text="{Binding PhoneNumber, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnNotifyDataErrors=True, Converter={StaticResource UkrainianPhoneNumberConverter}}"
              MaxLength="50"
              IsEnabled="{Binding IsReady}"/>
                 <TextBlock

@@ -16,7 +16,7 @@ public partial class ManagerDeleteWorkerViewModel : ObservableObject
     private readonly ISalonManagementService _salonManagementService;
 
     public ObservableCollection<SalonWorker> Workers { get; } = [];
-    public ObservableCollection<ManagerWorkerAverageRow> Averages { get; } = [];
+    public ObservableCollection<ManagerWorkerRow> WorkersTable { get; } = [];
     public IAsyncRelayCommand LoadCommand { get; }
 
     [ObservableProperty]
@@ -34,7 +34,7 @@ public partial class ManagerDeleteWorkerViewModel : ObservableObject
 
     public bool IsReady => !IsBusy;
 
-    private IReadOnlyList<ManagerWorkerAverageRow> _averageRows = [];
+    private IReadOnlyList<ManagerWorkerRow> _priceRows = [];
     private bool _suppressMessageReset;
 
     public ManagerDeleteWorkerViewModel(
@@ -66,12 +66,12 @@ public partial class ManagerDeleteWorkerViewModel : ObservableObject
 
     partial void OnSelectedWorkerChanged(SalonWorker? value)
     {
-        Averages.Clear();
+        WorkersTable.Clear();
         if (value is null)
             return;
 
-        foreach (var row in _averageRows.Where(row => row.WorkerId == value.Id))
-            Averages.Add(row);
+        foreach (var row in _priceRows.Where(row => row.WorkerId == value.Id))
+            WorkersTable.Add(row);
     }
 
     private async Task LoadAsync(bool preserveSuccessMessage = false, CancellationToken cancellationToken = default)
@@ -99,7 +99,7 @@ public partial class ManagerDeleteWorkerViewModel : ObservableObject
                 return;
             }
 
-            _averageRows = BuildAverageRows(statisticsResult.Value.Appointments);
+            _priceRows = BuildPriceRows(statisticsResult.Value.Appointments);
 
             _suppressMessageReset = true;
             try
@@ -126,9 +126,9 @@ public partial class ManagerDeleteWorkerViewModel : ObservableObject
 
     private void ResetLoadedData()
     {
-        _averageRows = [];
+        _priceRows = [];
         Workers.Clear();
-        Averages.Clear();
+        WorkersTable.Clear();
     }
 
     [RelayCommand]
@@ -169,7 +169,7 @@ public partial class ManagerDeleteWorkerViewModel : ObservableObject
         }
     }
 
-    private static ManagerWorkerAverageRow[] BuildAverageRows(IEnumerable<Appointment> appointments) =>
+    private static ManagerWorkerRow[] BuildPriceRows(IEnumerable<Appointment> appointments) =>
         [.. appointments
             .SelectMany(appointment => appointment.AppointmentServices.Select(item => new
             {
@@ -179,7 +179,7 @@ public partial class ManagerDeleteWorkerViewModel : ObservableObject
                 item.Price
             }))
             .GroupBy(item => new { item.WorkerId, item.WorkerName, item.ServiceName })
-            .Select(group => new ManagerWorkerAverageRow(
+            .Select(group => new ManagerWorkerRow(
                 group.Key.WorkerId,
                 group.Key.ServiceName,
                 group.Key.WorkerName,

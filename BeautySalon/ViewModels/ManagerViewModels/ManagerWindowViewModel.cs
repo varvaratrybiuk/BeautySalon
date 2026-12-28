@@ -1,19 +1,21 @@
+using BeautySalon.Navigation;
+using BeautySalon.Services;
+using BeautySalon.ViewModels.AuthViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace BeautySalon.ViewModels.ManagerViewModels;
 
-public partial class ManagerWindowViewModel : ObservableObject
+public partial class ManagerWindowViewModel : BaseWindowViewModel
 {
-    [ObservableProperty]
-    private ObservableObject _currentPageViewModel = null!;
-
     public ManagerWindowViewModel(
+        IAuthenticationService authenticationService,
+        INavigator<GreetingViewModel> greetingNavigator,
         ManagerAddWorkerViewModel addWorkerViewModel,
         ManagerStatisticsViewModel statisticsViewModel,
         ManagerUpdateWorkerViewModel updateWorkerViewModel,
         ManagerDeleteWorkerViewModel deleteWorkerViewModel,
-        ManagerUpdatePriceViewModel updatePriceViewModel)
+        ManagerUpdatePriceViewModel updatePriceViewModel) : base(authenticationService, greetingNavigator)
     {
         AddWorkerViewModel = addWorkerViewModel;
         StatisticsViewModel = statisticsViewModel;
@@ -43,4 +45,6 @@ public partial class ManagerWindowViewModel : ObservableObject
 
     [RelayCommand]
     private void ShowUpdatePrice() => CurrentPageViewModel = UpdatePriceViewModel;
+
+
 }

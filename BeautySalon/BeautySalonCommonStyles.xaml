@@ -347,7 +347,6 @@
 
     <Style x:Key="BeautySalonPasswordInput" TargetType="PasswordBox" BasedOn="{StaticResource BeautySalonPasswordBox}">
         <Setter Property="Height" Value="38"/>
-        <Setter Property="Padding" Value="10,7"/>
         <Setter Property="Visibility" Value="Visible"/>
         <Style.Triggers>
             <DataTrigger Binding="{Binding ShowPassword}" Value="True">
@@ -358,7 +357,10 @@
 
     <Style x:Key="BeautySalonVisiblePasswordInput" TargetType="TextBox" BasedOn="{StaticResource BeautySalonTextBox}">
         <Setter Property="Height" Value="38"/>
-        <Setter Property="Padding" Value="10,7"/>
+        <Setter Property="Padding" Value="10,0"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="TextAlignment" Value="Left"/>
         <Setter Property="Visibility" Value="Collapsed"/>
         <Style.Triggers>
             <DataTrigger Binding="{Binding ShowPassword}" Value="True">

@@ -112,7 +112,10 @@ public partial class WorkerStatisticViewModel : ObservableObject
                     item.Service.Name,
                     appointment.Customer.User.ToString(),
                     item.Price,
-                    appointment.Status)));
+                    appointment.Status)
+                {
+                    DiscountPercent = appointment.DiscountPercent
+                }));
 
         if (SelectedService is not null)
             rows = rows.Where(row => row.ServiceId == SelectedService.Id);

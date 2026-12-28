@@ -49,7 +49,7 @@
                        Margin="0,3,0,0"/>
                 </StackPanel>
 
-                <UniformGrid Grid.Column="1" Columns="3" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <UniformGrid Grid.Column="1" Columns="4" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <Button Content="Мій графік"
                     Command="{Binding ShowScheduleCommand}"
                     Style="{StaticResource BeautySalonButtonPrimary}"
@@ -59,7 +59,12 @@
                     Style="{StaticResource BeautySalonButtonSecondary}"
                     Margin="0,0,8,0"/>
                     <Button Content="Статистика"
-                    Command="{Binding ShowStatisticsCommand}"
+                            Command="{Binding ShowStatisticsCommand}"
+                            Style="{StaticResource BeautySalonButtonSecondary}"
+                            Margin="0,0,8,0"/>
+                    <Button Content="Вийти"
+                            Command="{Binding LogoutCommand}"
+                            Background="PaleVioletRed"
                             Style="{StaticResource BeautySalonButtonSecondary}"
                             Margin="0"/>
                     </UniformGrid>

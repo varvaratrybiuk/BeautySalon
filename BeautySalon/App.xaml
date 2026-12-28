@@ -9,6 +9,7 @@
                 <ResourceDictionary Source="BeautySalonCommonStyles.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <converters:UahCurrencyConverter x:Key="UahCurrencyConverter"/>
+            <converters:UkrainianPhoneNumberConverter x:Key="UkrainianPhoneNumberConverter"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

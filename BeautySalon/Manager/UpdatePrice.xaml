@@ -20,7 +20,7 @@
 
             <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Margin="5">
                 <TextBlock Text="Оновити ціни" Style="{StaticResource BeautySalonPageTitle}"/>
-                <TextBlock Text="Відсоток застосовується до поточної ціни. Наприклад, 10 збільшує ціну на 10%." Foreground="{StaticResource InkSecondaryBrush}" TextWrapping="Wrap"/>
+                <TextBlock Text="Відсоток застосовується до поточної ціни." Foreground="{StaticResource InkSecondaryBrush}" TextWrapping="Wrap"/>
                 <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource InlineError}"/>
                 <TextBlock Text="{Binding SuccessMessage}" Style="{StaticResource StatusSuccess}"/>
             </StackPanel>
@@ -60,7 +60,7 @@
               Margin="5">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Послуга" Binding="{Binding Name}"/>
-                    <DataGridTextColumn Header="Поточна ціна" Binding="{Binding Price, StringFormat={}{0:N2}}"/>
+                    <DataGridTextColumn Header="Поточна ціна" Binding="{Binding Price, Converter={StaticResource UahCurrencyConverter}, StringFormat={}{0:N2}}"/>
                 </DataGrid.Columns>
             </DataGrid>
         </Grid>

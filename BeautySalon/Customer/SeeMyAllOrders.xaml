@@ -41,7 +41,8 @@
                     <DataGridTextColumn Header="Дата і час" Binding="{Binding StartTime, StringFormat={}{0:dd.MM.yyyy HH:mm}}"/>
                     <DataGridTextColumn Header="Послуги" Binding="{Binding Services}"/>
                     <DataGridTextColumn Header="Працівник" Binding="{Binding Workers}"/>
-                    <DataGridTextColumn Header="Сума" Binding="{Binding TotalPrice, Converter={StaticResource UahCurrencyConverter}, StringFormat={}{0:N2}}"/>
+                    <DataGridTextColumn Header="Знижка" Binding="{Binding DiscountPercent, StringFormat={}{0}%}"/>
+                    <DataGridTextColumn Header="Сума після знижки" Binding="{Binding TotalPrice, Converter={StaticResource UahCurrencyConverter}, StringFormat={}{0:N2}}"/>
                     <DataGridTextColumn Header="Статус" Binding="{Binding StatusText}"/>
                 </DataGrid.Columns>
             </DataGrid>

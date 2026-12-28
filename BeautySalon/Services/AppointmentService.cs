@@ -34,6 +34,8 @@ public sealed class AppointmentService(
     IUserRepository userRepository,
     ISessionGuard sessionGuard) : IAppointmentService
 {
+    private const int BirthdayDiscountPercent = 5;
+
     public async Task<Result<AppointmentBookingOptions>> GetCustomerBookingOptionsAsync(CancellationToken cancellationToken = default)
     {
         var session = await sessionGuard.EnsureCustomerAsync(cancellationToken: cancellationToken);
@@ -93,7 +95,15 @@ public sealed class AppointmentService(
         if (await appointmentRepository.IsWorkerBusyAsync(workerId, startTime, endTime, cancellationToken))
             return Result.Failure(AppointmentFailureReason.TimeUnavailable);
 
-        appointmentRepository.Add(Appointment.CreateBooked(session.Profile!.Id, startTime, service.Id, worker.Id, service.Price));
+        var customer = session.Profile!.User;
+        var discountPercent = GetBirthdayDiscountPercent(customer.BirthDate, startTime);
+        appointmentRepository.Add(Appointment.CreateBooked(
+            session.Profile.Id,
+            startTime,
+            service.Id,
+            worker.Id,
+            service.Price,
+            discountPercent));
         await appointmentRepository.SaveChangesAsync(cancellationToken);
         return Result.Success();
     }
@@ -123,7 +133,14 @@ public sealed class AppointmentService(
         if (await appointmentRepository.IsWorkerBusyAsync(worker.Id, startTime, endTime, cancellationToken))
             return Result.Failure(AppointmentFailureReason.TimeUnavailable);
 
-        appointmentRepository.Add(Appointment.CreateBooked(customer.Id, startTime, service.Id, worker.Id, service.Price));
+        var discountPercent = GetBirthdayDiscountPercent(user.BirthDate, startTime);
+        appointmentRepository.Add(Appointment.CreateBooked(
+            customer.Id,
+            startTime,
+            service.Id,
+            worker.Id,
+            service.Price,
+            discountPercent));
         await appointmentRepository.SaveChangesAsync(cancellationToken);
         return Result.Success();
     }
@@ -138,6 +155,15 @@ public sealed class AppointmentService(
         return cancelled
             ? Result.Success()
             : Result.Failure(AppointmentFailureReason.CannotCancel);
+    }
+
+    private static int GetBirthdayDiscountPercent(DateTime? birthDate, DateTime appointmentDate)
+    {
+        return birthDate is { } dateOfBirth &&
+               dateOfBirth.Month == appointmentDate.Month &&
+               dateOfBirth.Day == appointmentDate.Day
+            ? BirthdayDiscountPercent
+            : 0;
     }
 
     public async Task<Result> CompleteWorkerAppointmentAsync(int appointmentId, CancellationToken cancellationToken = default)

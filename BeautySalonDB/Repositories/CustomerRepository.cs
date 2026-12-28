@@ -11,6 +11,7 @@ public sealed class CustomerRepository(ApplicationConfig dbContext)
     {
         return dbContext.Customers
             .AsNoTracking()
+            .Include(customer => customer.User)
             .SingleOrDefaultAsync(
                 customer => customer.IsActive && customer.UserId == userId,
                 cancellationToken);
