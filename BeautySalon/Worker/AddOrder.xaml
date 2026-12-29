@@ -4,6 +4,7 @@
              xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              mc:Ignorable="d" d:DesignHeight="450" d:DesignWidth="700"
              Background="{StaticResource BgCanvasBrush}">
     <b:Interaction.Triggers>
@@ -12,7 +13,7 @@
         </b:EventTrigger>
     </b:Interaction.Triggers>
     <Border Style="{StaticResource BeautySalonCard}" Padding="24" Margin="20">
-        <Grid MaxWidth="600">
+        <Grid MaxWidth="680">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
@@ -26,51 +27,111 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="Створити запис для клієнта" Style="{StaticResource BeautySalonPageTitle}" Margin="5"/>
+            <TextBlock Grid.Row="0" Grid.ColumnSpan="2"
+                   Text="Створити запис для клієнта"
+                   Style="{StaticResource BeautySalonPageTitle}"
+                   Margin="5"/>
 
-            <TextBlock Grid.Row="1" Grid.Column="0" Text="Послуга" VerticalAlignment="Center" Margin="5"/>
+            <TextBlock Grid.Row="1" Grid.Column="0"
+                   Text="Послуга"
+                   Style="{StaticResource BeautySalonInputLabel}"
+                   VerticalAlignment="Center" Margin="5"/>
             <StackPanel Grid.Row="1" Grid.Column="1" Margin="5">
                 <ComboBox ItemsSource="{Binding Services}"
-                  DisplayMemberPath="Name"
-                  SelectedItem="{Binding SelectedService, Mode=TwoWay, ValidatesOnNotifyDataErrors=True}"
-                  IsEnabled="{Binding IsReady}"
-                  Height="32"/>
+                      DisplayMemberPath="Name"
+                      SelectedItem="{Binding SelectedService, Mode=TwoWay, ValidatesOnNotifyDataErrors=True}"
+                      IsEnabled="{Binding IsReady}"
+                      Height="36"
+                      VerticalContentAlignment="Center"/>
                 <TextBlock Text="{Binding [SelectedService]}" Style="{StaticResource InlineError}"/>
             </StackPanel>
 
-            <TextBlock Grid.Row="2" Grid.Column="0" Text="Телефон клієнта" VerticalAlignment="Center" Margin="5"/>
+            <TextBlock Grid.Row="2" Grid.Column="0"
+                   Text="Телефон клієнта"
+                   Style="{StaticResource BeautySalonInputLabel}"
+                   VerticalAlignment="Center" Margin="5"/>
             <StackPanel Grid.Row="2" Grid.Column="1" Margin="5">
-                <TextBox Style="{StaticResource BeautySalonTextBox}" Text="{Binding CustomerPhoneNumber, UpdateSourceTrigger=LostFocus, ValidatesOnNotifyDataErrors=True}"
-                 IsEnabled="{Binding IsReady}"
-                 MaxLength="50"
-                 Padding="8"/>
+                <xctk:MaskedTextBox Style="{StaticResource BeautySalonTextBox}" Mask="+380 00-000-00-00" PromptChar="_"
+                     Text="{Binding CustomerPhoneNumber, UpdateSourceTrigger=LostFocus, ValidatesOnNotifyDataErrors=True}"
+                     IsEnabled="{Binding IsReady}"
+                     MaxLength="50"
+                     Padding="8"/>
                 <TextBlock Text="{Binding [CustomerPhoneNumber]}" Style="{StaticResource InlineError}"/>
             </StackPanel>
 
-            <TextBlock Grid.Row="3" Grid.Column="0" Text="Дата" VerticalAlignment="Top" Margin="5"/>
+            <TextBlock Grid.Row="3" Grid.Column="0"
+                   Text="Дата"
+                   Style="{StaticResource BeautySalonInputLabel}"
+                   VerticalAlignment="Top" Margin="5"/>
             <StackPanel Grid.Row="3" Grid.Column="1" Margin="5">
                 <Calendar SelectedDate="{Binding AppointmentDate, Mode=TwoWay, ValidatesOnNotifyDataErrors=True}"
-                  DisplayDateStart="{Binding Today, Mode=OneWay}"
-                  IsEnabled="{Binding IsReady}"
-                  HorizontalAlignment="Left"/>
+                      DisplayDateStart="{Binding Today, Mode=OneWay}"
+                      IsEnabled="{Binding CanSelectDate}"
+                      HorizontalAlignment="Left"/>
                 <TextBlock Text="{Binding [AppointmentDate]}" Style="{StaticResource InlineError}"/>
             </StackPanel>
+            
+            <StackPanel Grid.Row="4" Grid.Column="1" Margin="5,0,5,6">
+                <TextBlock FontSize="12"
+                       Foreground="{StaticResource InkSecondaryBrush}"
+                       Margin="0,0,0,2">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Visible"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding WorkerWorkingHours}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                <Run Text="Розклад працівника: " FontWeight="SemiBold"/>
+                <Run Text="{Binding WorkerWorkingHours, Mode=OneWay}"/>
+                </TextBlock>
 
-            <TextBlock Grid.Row="4" Grid.Column="0" Text="Час (HH:mm)" VerticalAlignment="Center" Margin="5"/>
-            <StackPanel Grid.Row="4" Grid.Column="1" Margin="5">
-                <TextBox Style="{StaticResource BeautySalonTextBox}" Text="{Binding StartTime, UpdateSourceTrigger=LostFocus, ValidatesOnNotifyDataErrors=True}"
-                 IsEnabled="{Binding IsReady}"
-                 MaxLength="5"
-                 Padding="8"
-                 ToolTip="Наприклад, 09:30"/>
+                <TextBlock FontSize="12"
+                       Foreground="{StaticResource InkSecondaryBrush}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Visible"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SalonWorkingHours}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                <Run Text="Розклад салону краси: " FontWeight="SemiBold"/>
+                <Run Text="{Binding SalonWorkingHours, Mode=OneWay}"/>
+                </TextBlock>
+            </StackPanel>
+
+            <TextBlock Grid.Row="5" Grid.Column="0"
+                   Text="Вільний час"
+                   Style="{StaticResource BeautySalonInputLabel}"
+                   VerticalAlignment="Center" Margin="5"/>
+            <StackPanel Grid.Row="5" Grid.Column="1" Margin="5">
+                <ComboBox ItemsSource="{Binding AvailableSlots}"
+                      SelectedItem="{Binding StartTime, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
+                      IsEnabled="{Binding IsSlotSelectionEnabled, Mode=OneWay}"
+                      Height="36"
+                      VerticalContentAlignment="Center"/>
                 <TextBlock Text="{Binding [StartTime]}" Style="{StaticResource InlineError}"/>
             </StackPanel>
 
-            <TextBlock Grid.Row="5" Grid.ColumnSpan="2" Text="{Binding ErrorMessage}" Style="{StaticResource InlineError}"/>
-            <TextBlock Grid.Row="6" Grid.ColumnSpan="2" Text="{Binding SuccessMessage}" Style="{StaticResource StatusSuccess}"/>
-            <Button Grid.Row="7" Grid.ColumnSpan="2" Content="Створити запис" Command="{Binding SubmitCommand}" IsEnabled="{Binding IsReady}" Height="36" Margin="5"/>
+            <TextBlock Grid.Row="6" Grid.ColumnSpan="2" Text="{Binding ErrorMessage}" Style="{StaticResource InlineError}" Margin="5,2"/>
+            <TextBlock Grid.Row="7" Grid.ColumnSpan="2" Text="{Binding SuccessMessage}" Style="{StaticResource StatusSuccess}" Margin="5,2"/>
+
+            <Button Grid.Row="8" Grid.ColumnSpan="2"
+                Content="Створити запис"
+                Command="{Binding SubmitCommand}"
+                IsEnabled="{Binding IsReady}"
+                Style="{StaticResource BeautySalonButtonPrimary}"
+                Height="40"
+                Margin="5,8,5,5"/>
         </Grid>
     </Border>
 </UserControl>

@@ -20,39 +20,56 @@ public partial class BookAppointmentViewModel : ObservableValidator
     private readonly IAppointmentService _appointmentService;
     private IReadOnlyList<SalonWorkerOption> _allWorkers = [];
     private bool _suppressMessageReset;
+    private int _availabilityRequestVersion;
 
     public ObservableCollection<SalonLocationOption> Locations { get; } = [];
     public ObservableCollection<SalonWorkerOption> Workers { get; } = [];
     public ObservableCollection<Service> Services { get; } = [];
+    public ObservableCollection<string> AvailableSlots { get; } = [];
 
     [ObservableProperty]
     [NotifyDataErrorInfo]
+    [NotifyPropertyChangedFor(nameof(CanSelectService))]
+    [NotifyPropertyChangedFor(nameof(CanSelectWorker))]
+    [NotifyPropertyChangedFor(nameof(CanSelectDate))]
+    [NotifyPropertyChangedFor(nameof(CanSelectTime))]
     [Required(ErrorMessage = "Оберіть салон.")]
     private SalonLocationOption? _selectedLocation;
 
     [ObservableProperty]
     [NotifyDataErrorInfo]
+    [NotifyPropertyChangedFor(nameof(CanSelectDate))]
+    [NotifyPropertyChangedFor(nameof(CanSelectTime))]
     [Required(ErrorMessage = "Оберіть майстра.")]
     private SalonWorkerOption? _selectedWorker;
 
     [ObservableProperty]
     [NotifyDataErrorInfo]
+    [NotifyPropertyChangedFor(nameof(CanSelectWorker))]
+    [NotifyPropertyChangedFor(nameof(CanSelectDate))]
+    [NotifyPropertyChangedFor(nameof(CanSelectTime))]
     [Required(ErrorMessage = "Оберіть послугу.")]
     private Service? _selectedService;
 
     [ObservableProperty]
     [NotifyDataErrorInfo]
+    [NotifyPropertyChangedFor(nameof(CanSelectTime))]
     [Required(ErrorMessage = "Вкажіть дату.")]
     private DateTime? _appointmentDate = DateTime.Today;
 
     [ObservableProperty]
     [NotifyDataErrorInfo]
-    [Required(ErrorMessage = "Вкажіть час.")]
-    [TimeFormat("HH:mm", ErrorMessage = "Вкажіть час у форматі HH:mm, наприклад 09:30.")]
-    private string _startTime = "09:00";
+    [Required(ErrorMessage = "Оберіть вільний час.")]
+    [TimeFormat("HH:mm", ErrorMessage = "Оберіть вільний час зі списку.")]
+    private string _startTime = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsReady))]
+    [NotifyPropertyChangedFor(nameof(CanSelectService))]
+    [NotifyPropertyChangedFor(nameof(CanSelectWorker))]
+    [NotifyPropertyChangedFor(nameof(CanSelectDate))]
+    [NotifyPropertyChangedFor(nameof(CanSelectTime))]
+    [NotifyPropertyChangedFor(nameof(IsSlotSelectionEnabled))]
     private bool _isBusy;
 
     [ObservableProperty]
@@ -61,7 +78,28 @@ public partial class BookAppointmentViewModel : ObservableValidator
     [ObservableProperty]
     private string? _successMessage;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSelectTime))]
+    [NotifyPropertyChangedFor(nameof(IsSlotSelectionEnabled))]
+    private bool _isAvailabilityLoading;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSelectTime))]
+    [NotifyPropertyChangedFor(nameof(IsSlotSelectionEnabled))]
+    private bool _hasAvailableSlots;
+
+    [ObservableProperty]
+    private string _workerWorkingHours = string.Empty;
+
+    [ObservableProperty]
+    private string _salonWorkingHours = string.Empty;
+
     public bool IsReady => !IsBusy;
+    public bool CanSelectService => IsReady && SelectedLocation is not null;
+    public bool CanSelectWorker => CanSelectService && SelectedService is not null;
+    public bool CanSelectDate => CanSelectWorker && SelectedWorker is not null;
+    public bool CanSelectTime => CanSelectDate && AppointmentDate is not null && !IsAvailabilityLoading && HasAvailableSlots;
+    public bool IsSlotSelectionEnabled => CanSelectTime;
     public DateTime Today => DateTime.Today;
     public IAsyncRelayCommand LoadCommand { get; }
 
@@ -88,6 +126,13 @@ public partial class BookAppointmentViewModel : ObservableValidator
             nameof(SuccessMessage) or
             nameof(IsBusy) or
             nameof(IsReady) or
+            nameof(IsAvailabilityLoading) or
+            nameof(HasAvailableSlots) or
+            nameof(CanSelectService) or
+            nameof(CanSelectWorker) or
+            nameof(CanSelectDate) or
+            nameof(CanSelectTime) or
+            nameof(IsSlotSelectionEnabled) or
             nameof(HasErrors) or
             "Item[]"))
         {
@@ -96,8 +141,20 @@ public partial class BookAppointmentViewModel : ObservableValidator
         }
     }
 
-    partial void OnSelectedLocationChanged(SalonLocationOption? value) => ResetWorkersForSelection();
-    partial void OnSelectedServiceChanged(Service? value) => ResetWorkersForSelection();
+    partial void OnSelectedLocationChanged(SalonLocationOption? value)
+    {
+        ResetWorkersForSelection();
+        _ = RefreshAvailabilityAsync();
+    }
+
+    partial void OnSelectedServiceChanged(Service? value)
+    {
+        ResetWorkersForSelection();
+        _ = RefreshAvailabilityAsync();
+    }
+
+    partial void OnSelectedWorkerChanged(SalonWorkerOption? value) => _ = RefreshAvailabilityAsync();
+    partial void OnAppointmentDateChanged(DateTime? value) => _ = RefreshAvailabilityAsync();
 
     private void ResetWorkersForSelection()
     {
@@ -122,11 +179,70 @@ public partial class BookAppointmentViewModel : ObservableValidator
     private IEnumerable<SalonWorkerOption> GetMatchingWorkers(int salonId, int serviceId) =>
         _allWorkers.Where(worker => worker.SalonId == salonId && worker.ServicesId.Contains(serviceId));
 
+    private async Task RefreshAvailabilityAsync()
+    {
+        var requestVersion = ++_availabilityRequestVersion;
+        AvailableSlots.Clear();
+        HasAvailableSlots = false;
+        StartTime = string.Empty;
+        WorkerWorkingHours = string.Empty;
+        SalonWorkingHours = string.Empty;
+
+        if (SelectedLocation is null || SelectedWorker is null || SelectedService is null || AppointmentDate is null)
+        {
+            IsAvailabilityLoading = false;
+            return;
+        }
+
+        IsAvailabilityLoading = true;
+        try
+        {
+            var result = await _appointmentService.GetCustomerBookingAvailabilityAsync(
+                SelectedLocation.Id,
+                SelectedWorker.Id,
+                SelectedService.Id,
+                AppointmentDate.Value,
+                CancellationToken.None);
+
+            if (requestVersion != _availabilityRequestVersion)
+                return;
+
+            if (!result.IsSuccess)
+            {
+                ErrorMessage = result.Error.Message;
+                return;
+            }
+
+            WorkerWorkingHours = result.Value.WorkerWorkingHours;
+            SalonWorkingHours = result.Value.SalonWorkingHours;
+
+            foreach (var slot in result.Value.AvailableStartTimes)
+                AvailableSlots.Add(slot);
+
+            HasAvailableSlots = AvailableSlots.Count > 0;
+            StartTime = AvailableSlots.FirstOrDefault() ?? string.Empty;
+        }
+        catch (DbException)
+        {
+            if (requestVersion == _availabilityRequestVersion)
+                ErrorMessage = "Не вдалося перевірити вільний час. Перевірте підключення та спробуйте ще раз.";
+        }
+        finally
+        {
+            if (requestVersion == _availabilityRequestVersion)
+                IsAvailabilityLoading = false;
+        }
+    }
+
+
     private async Task LoadOptionsAsync(CancellationToken cancellationToken = default)
     {
         IsBusy = true;
         ErrorMessage = null;
         SuccessMessage = null;
+        SelectedWorker = null;
+        SelectedService = null;
+        SelectedLocation = null;
         Services.Clear();
         Locations.Clear();
         Workers.Clear();
@@ -165,6 +281,8 @@ public partial class BookAppointmentViewModel : ObservableValidator
             {
                 _suppressMessageReset = false;
             }
+
+            await RefreshAvailabilityAsync();
         }
         catch (DbException)
         {
@@ -224,6 +342,7 @@ public partial class BookAppointmentViewModel : ObservableValidator
             }
 
             SuccessMessage = "Запис успішно створено.";
+            await RefreshAvailabilityAsync();
         }
         catch (DbUpdateException)
         {

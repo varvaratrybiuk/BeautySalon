@@ -9,13 +9,15 @@
     <b:Interaction.Triggers>
         <b:EventTrigger EventName="Loaded"><b:InvokeCommandAction Command="{Binding LoadCommand}"/></b:EventTrigger>
     </b:Interaction.Triggers>
-    <Border Style="{StaticResource BeautySalonCard}" Padding="24" Margin="20">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Border Style="{StaticResource BeautySalonCard}" Padding="24" Margin="20">
         <Grid MaxWidth="600">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -70,11 +72,67 @@
                 <TextBlock Text="{Binding [BirthDate]}"/>
             </StackPanel>
 
-            <StackPanel Grid.Row="6" Grid.ColumnSpan="2" Margin="5">
+            <TextBlock Grid.Row="6" Text="Послуги" VerticalAlignment="Top" Margin="5"/>
+            <ItemsControl Grid.Row="6" Grid.Column="1" ItemsSource="{Binding ServiceOptions}" IsEnabled="{Binding IsReady}" Margin="5">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <CheckBox Content="{Binding Service.Name}" IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="0,2"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Grid.Row="7" Text="Графік роботи" VerticalAlignment="Top" Margin="5"/>
+            <StackPanel Grid.Row="7" Grid.Column="1" Margin="5">
+                <TextBlock Text="Позначте робочі дні та вкажіть години у форматі HH:mm." TextWrapping="Wrap" Foreground="{StaticResource InkSecondaryBrush}" Margin="0,0,0,6"/>
+                <ItemsControl ItemsSource="{Binding ScheduleDays}" IsEnabled="{Binding IsReady}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="115"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Grid.Column="0" Content="{Binding DayName}" IsChecked="{Binding IsWorking, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                <xctk:MaskedTextBox Grid.Column="1"
+                                    Mask="00:00"
+                                    PromptChar="_"
+                                    Text="{Binding StartTime, UpdateSourceTrigger=PropertyChanged}"
+                                    Style="{StaticResource BeautySalonMaskedTextBox}"
+                                    IsEnabled="{Binding IsWorking}"
+                                    Width="85"
+                                    Height="30"
+                                    Padding="6,2"
+                                    ToolTip="Початок HH:mm"/>
+
+                                <TextBlock Grid.Column="2"
+                                    Text="-"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"/>
+
+                                <xctk:MaskedTextBox Grid.Column="3"
+                                    Mask="00:00"
+                                    PromptChar="_"
+                                    Text="{Binding EndTime, UpdateSourceTrigger=PropertyChanged}"
+                                    Style="{StaticResource BeautySalonMaskedTextBox}"
+                                    IsEnabled="{Binding IsWorking}"
+                                    Width="85"
+                                    Height="30"
+                                    Padding="6,2"
+                                    ToolTip="Завершення HH:mm"/>
+                                </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <StackPanel Grid.Row="8" Grid.ColumnSpan="2" Margin="5">
                 <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource InlineError}"/>
                 <TextBlock Text="{Binding SuccessMessage}" Style="{StaticResource StatusSuccess}"/>
                 <Button Content="Зберегти зміни" Command="{Binding SaveCommand}" IsEnabled="{Binding IsReady}" Height="34" Margin="0,5,0,0"/>
             </StackPanel>
         </Grid>
-    </Border>
+        </Border>
+    </ScrollViewer>
 </UserControl>

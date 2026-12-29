@@ -11,6 +11,7 @@ public sealed class SalonLocationRepository(ApplicationConfig dbContext)
     {
         return await dbContext.SalonLocations
             .AsNoTracking()
+            .Include(location => location.Schedules)
             .Where(location => location.IsActive)
             .OrderBy(location => location.City)
             .ThenBy(location => location.StreetName)

@@ -17,7 +17,8 @@ public partial class ManagerAddWorkerViewModel : ObservableValidator
     private readonly IStaffManagementService _staffService;
 
     public ObservableCollection<SalonLocation> Locations { get; } = [];
-    public ObservableCollection<Service> Services { get; } = [];
+    public ObservableCollection<ServiceSelectionOption> ServiceOptions { get; } = [];
+    public ObservableCollection<WorkerScheduleEditorItem> ScheduleDays { get; } = WorkerEditorOptions.CreateScheduleDays();
     public IAsyncRelayCommand LoadCommand { get; }
 
     [ObservableProperty]
@@ -60,11 +61,6 @@ public partial class ManagerAddWorkerViewModel : ObservableValidator
     [NotifyDataErrorInfo]
     [Required(ErrorMessage = "Оберіть локацію.")]
     private SalonLocation? _selectedLocation;
-
-    [ObservableProperty]
-    [NotifyDataErrorInfo]
-    [Required(ErrorMessage = "Оберіть послугу.")]
-    private Service? _selectedService;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsReady))]
@@ -124,12 +120,11 @@ public partial class ManagerAddWorkerViewModel : ObservableValidator
             foreach (var location in result.Value.Locations)
                 Locations.Add(location);
 
-            Services.Clear();
+            ServiceOptions.Clear();
             foreach (var service in result.Value.Services)
-                Services.Add(service);
+                ServiceOptions.Add(new ServiceSelectionOption(service));
 
             SelectedLocation = Locations.FirstOrDefault();
-            SelectedService = Services.FirstOrDefault();
 
             ClearErrors();
             ErrorMessage = null;
@@ -154,6 +149,19 @@ public partial class ManagerAddWorkerViewModel : ObservableValidator
         if (HasErrors)
             return;
 
+        var selectedServiceIds = ServiceOptions.Where(option => option.IsSelected).Select(option => option.Service.Id).ToArray();
+        if (selectedServiceIds.Length == 0)
+        {
+            ErrorMessage = "Оберіть хоча б одну послугу.";
+            return;
+        }
+
+        if (!WorkerEditorOptions.TryGetScheduleEntries(ScheduleDays, out var schedules, out var scheduleError))
+        {
+            ErrorMessage = scheduleError;
+            return;
+        }
+
         if (!ValidPhoneNumberAttribute.TryNormalizePhoneNumber(PhoneNumber, out var normalizedPhoneNumber))
         {
             ErrorMessage = "Введіть коректний номер телефону.";
@@ -172,7 +180,8 @@ public partial class ManagerAddWorkerViewModel : ObservableValidator
                     Position,
                     BirthDate!.Value,
                     SelectedLocation!.Id,
-                    SelectedService!.Id),
+                    selectedServiceIds,
+                    schedules),
                 cancellationToken);
             if (!result.IsSuccess)
             {

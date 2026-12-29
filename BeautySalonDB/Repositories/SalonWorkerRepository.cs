@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BeautySalonDB.Repositories;
 
+
+
 public sealed class SalonWorkerRepository(ApplicationConfig dbContext)
     : GenericRepository<SalonWorker>(dbContext), ISalonWorkerRepository
 {
@@ -14,6 +16,7 @@ public sealed class SalonWorkerRepository(ApplicationConfig dbContext)
             .AsNoTracking()
             .Include(worker => worker.User)
             .Include(worker => worker.Services)
+            .Include(worker => worker.Schedules)
             .Where(worker => worker.IsActive && worker.User.Role == UserRole.Worker)
             .OrderBy(worker => worker.User.LastName)
             .ThenBy(worker => worker.User.FirstName)
@@ -28,6 +31,9 @@ public sealed class SalonWorkerRepository(ApplicationConfig dbContext)
             .AsNoTracking()
             .Include(worker => worker.User)
             .Include(worker => worker.Services)
+            .Include(worker => worker.Schedules)
+            .Include(worker => worker.Location)
+                .ThenInclude(location => location.Schedules)
             .Where(worker =>
                 worker.IsActive &&
                 worker.User.Role == UserRole.Worker &&
@@ -40,6 +46,8 @@ public sealed class SalonWorkerRepository(ApplicationConfig dbContext)
         return await dbContext.SalonWorkers
             .AsNoTracking()
             .Include(worker => worker.User)
+            .Include(worker => worker.Services)
+            .Include(worker => worker.Schedules)
             .Include(worker => worker.Location)
             .Where(worker => worker.IsActive && worker.User.Role == UserRole.Worker)
             .OrderBy(worker => worker.User.LastName)
@@ -51,6 +59,8 @@ public sealed class SalonWorkerRepository(ApplicationConfig dbContext)
     {
         return dbContext.SalonWorkers
             .Include(worker => worker.User)
+            .Include(worker => worker.Services)
+            .Include(worker => worker.Schedules)
             .SingleOrDefaultAsync(
                 worker => worker.Id == workerId && worker.IsActive && worker.User.Role == UserRole.Worker,
                 cancellationToken);

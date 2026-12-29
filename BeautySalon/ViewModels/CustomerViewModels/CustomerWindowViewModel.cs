@@ -2,15 +2,13 @@
 using BeautySalon.Services;
 using BeautySalon.Stores;
 using BeautySalon.ViewModels.AuthViewModels;
-using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace BeautySalon.ViewModels.CustomerViewModels;
 
-public partial class CustomerWindowViewModel : BaseWindowViewModel
+public partial class CustomerWindowViewModel : BaseWindowUserViewModel
 {
-
-    public string CustomerName { get; }
+    public string CustomerName { get; private set; } = string.Empty;
 
     public CustomerWindowViewModel(
         CurrentUserStore currentUserStore,
@@ -20,9 +18,9 @@ public partial class CustomerWindowViewModel : BaseWindowViewModel
         SeeAllMyOrdersViewModel ordersViewModel,
         DeleteOrderViewModel cancellationViewModel,
         CustomerStatisticViewModel statisticsViewModel,
-        ChangeInfoViewModel profileViewModel) : base(authenticationService, greetingNavigator)
+        ChangeInfoViewModel profileViewModel) : base(authenticationService, greetingNavigator, currentUserStore)
     {
-        CustomerName = currentUserStore.User?.FullName ?? string.Empty;
+        RefreshUser();
         BookingViewModel = bookingViewModel;
         OrdersViewModel = ordersViewModel;
         CancellationViewModel = cancellationViewModel;
@@ -51,5 +49,12 @@ public partial class CustomerWindowViewModel : BaseWindowViewModel
 
     [RelayCommand]
     private void ShowProfile() => CurrentPageViewModel = ProfileViewModel;
+
+    protected override void OnUserChanged() => RefreshUser();
+
+    private void RefreshUser()
+    {
+        CustomerName = userStore.User?.FullName ?? string.Empty;
+    }
 
 }

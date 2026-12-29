@@ -42,9 +42,6 @@
                         Padding="10,5"
                         Background="{StaticResource SkySoftBrush}"
                         CornerRadius="999">
-                        <TextBlock Text="{Binding LoadingMessage}"
-                               FontSize="12"
-                               Foreground="{StaticResource SkyAccentPressedBrush}"/>
                     </Border>
                 </DockPanel>
 
@@ -60,7 +57,7 @@
                         <ComboBox ItemsSource="{Binding Locations}"
                               DisplayMemberPath="DisplayName"
                               SelectedItem="{Binding SelectedLocation, Mode=TwoWay}"
-                              IsEnabled="{Binding IsReady}"
+                               IsEnabled="{Binding IsReady}"
                               Height="36"
                               VerticalContentAlignment="Center"
                               Margin="0,6,0,14"/>
@@ -68,6 +65,7 @@
                         <TextBlock Text="Послуга" Style="{StaticResource BeautySalonInputLabel}"/>
                         <ComboBox ItemsSource="{Binding Services}"
                               DisplayMemberPath="Name"
+                              IsEnabled="{Binding CanSelectService}"
                               SelectedItem="{Binding SelectedService, Mode=TwoWay}"
                               Height="36"
                               VerticalContentAlignment="Center"
@@ -76,10 +74,19 @@
                         <TextBlock Text="Майстер" Style="{StaticResource BeautySalonInputLabel}"/>
                         <ComboBox ItemsSource="{Binding Workers}"
                                DisplayMemberPath="FullName"
+                               IsEnabled="{Binding CanSelectWorker}"
                                SelectedItem="{Binding SelectedWorker, Mode=TwoWay}"
                                Height="36"
                                VerticalContentAlignment="Center"
-                               Margin="0,6,0,14"/>
+                               Margin="0,6,0,6"/>
+                        <TextBlock Text="{Binding WorkerWorkingHours, StringFormat=Розклад працівника: {0}}"
+                                FontSize="12"
+                                Foreground="{StaticResource InkSecondaryBrush}"
+                                Margin="0,0,0,2"/>
+                        <TextBlock Text="{Binding SalonWorkingHours, StringFormat=Розклад салону краси: {0}}"
+                               FontSize="12"
+                               Foreground="{StaticResource InkSecondaryBrush}"
+                               Margin="0,0,0,14"/>
 
                         <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
                             Text="{Binding ErrorMessage}"
@@ -99,17 +106,21 @@
                             <TextBlock Text="Дата" Style="{StaticResource BeautySalonInputLabel}"/>
                             <Calendar SelectedDate="{Binding AppointmentDate, Mode=TwoWay}"
                                   DisplayDateStart="{Binding Today, Mode=OneWay}"
+                                  IsEnabled="{Binding CanSelectDate}"
                                   HorizontalAlignment="Center"
                                   Margin="0,8,0,14"/>
 
-                            <TextBlock Text="Час (HH:mm)" Style="{StaticResource BeautySalonInputLabel}"/>
-                            <TextBox Style="{StaticResource BeautySalonTextBox}" Text="{Binding StartTime, UpdateSourceTrigger=PropertyChanged}"
-                                 MaxLength="5"
-                                 Height="36"
-                                 Padding="10,0"
-                                 VerticalContentAlignment="Center"
-                                 ToolTip="Формат часу: HH:mm, наприклад 09:30"
-                                 Margin="0,6,0,16"/>
+                            <ComboBox ItemsSource="{Binding AvailableSlots}"
+                                  SelectedItem="{Binding StartTime, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
+                                  IsEnabled="{Binding IsSlotSelectionEnabled, Mode=OneWay}"
+                                  Height="36"
+                                  VerticalContentAlignment="Center"
+                                  ToolTip="Вільні години з урахуванням графіків салону й майстра"
+                                  Margin="0,0,0,16"/>
+                            <TextBlock Text="{Binding [StartTime]}"
+                                   Style="{StaticResource InlineError}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,10"/>
 
                             <Button Content="Зробити замовлення"
                                 Command="{Binding SubmitCommand}"

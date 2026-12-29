@@ -24,6 +24,8 @@ namespace BeautySalonDB
         public DbSet<Service> Services => Set<Service>();
         public DbSet<AppointmentService> AppointmentServices => Set<AppointmentService>();
         public DbSet<User> Users => Set<User>();
+        public DbSet<WorkerSchedules> WorkerSchedules => Set<WorkerSchedules>();
+        public DbSet<SalonSchedules> SalonSchedules => Set<SalonSchedules>();
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -34,6 +36,8 @@ namespace BeautySalonDB
             ConfigureService(modelBuilder);
             ConfigureSalonWorker(modelBuilder);
             ConfigureSalonLocation(modelBuilder);
+            ConfigureWorkerSchedules(modelBuilder);
+            ConfigureSalonSchedules(modelBuilder);
             ConfigureUser(modelBuilder);
         }
 
@@ -158,6 +162,9 @@ namespace BeautySalonDB
                 entity.HasOne(worker => worker.Location)
                     .WithMany(location => location.Workers)
                     .HasForeignKey(worker => worker.SalonId);
+                entity.Navigation(worker => worker.Schedules)
+                    .HasField("_schedules")
+                    .UsePropertyAccessMode(PropertyAccessMode.Field);
                 entity.HasMany(w => w.Services)
                     .WithMany(s => s.SalonWorkers)
                     .UsingEntity<Dictionary<string, object>>(
@@ -185,6 +192,37 @@ namespace BeautySalonDB
                 entity.Navigation(location => location.Workers)
                     .HasField("_workers")
                     .UsePropertyAccessMode(PropertyAccessMode.Field);
+                entity.Navigation(location => location.Schedules)
+                    .HasField("_schedules")
+                    .UsePropertyAccessMode(PropertyAccessMode.Field);
+            });
+        }
+
+        private static void ConfigureWorkerSchedules(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<WorkerSchedules>(entity =>
+            {
+                entity.ToTable("WorkerSchedules");
+                entity.HasKey(ws => new { ws.SalonWorkerId, ws.DayOfWeek });
+                entity.Property(ws => ws.StartTime).IsRequired();
+                entity.Property(ws => ws.EndTime).IsRequired();
+                entity.HasOne(ws => ws.Worker)
+                    .WithMany(w => w.Schedules)
+                    .HasForeignKey(ws => ws.SalonWorkerId);
+            });
+        }
+
+        private static void ConfigureSalonSchedules(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<SalonSchedules>(entity =>
+            {
+                entity.ToTable("SalonSchedules");
+                entity.HasKey(ss => new { ss.SalonId, ss.DayOfWeek });
+                entity.Property(ss => ss.StartTime).IsRequired();
+                entity.Property(ss => ss.EndTime).IsRequired();
+                entity.HasOne(ss => ss.Salon)
+                    .WithMany(s => s.Schedules)
+                    .HasForeignKey(ss => ss.SalonId);
             });
         }
 

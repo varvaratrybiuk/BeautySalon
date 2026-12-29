@@ -10,6 +10,7 @@ namespace BeautySalonDB.Models
     public class SalonLocation
     {
         private readonly List<SalonWorker> _workers = [];
+        private readonly List<SalonSchedules> _schedules = [];
         public int Id { get; }
         public string City { get; } = null!;
         public string StreetName { get; } = null!;
@@ -18,6 +19,7 @@ namespace BeautySalonDB.Models
         public decimal Rating { get; }
         public bool IsActive { get; }
         public IReadOnlyCollection<SalonWorker> Workers => _workers.AsReadOnly();
+        public IReadOnlyCollection<SalonSchedules> Schedules => _schedules.AsReadOnly();
         private SalonLocation() { }
     }
 }

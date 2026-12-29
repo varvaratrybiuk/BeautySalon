@@ -16,6 +16,8 @@ public partial class ManagerUpdateWorkerViewModel : ObservableValidator
     private readonly IStaffManagementService _staffService;
 
     public ObservableCollection<SalonWorker> Workers { get; } = [];
+    public ObservableCollection<ServiceSelectionOption> ServiceOptions { get; } = [];
+    public ObservableCollection<WorkerScheduleEditorItem> ScheduleDays { get; } = WorkerEditorOptions.CreateScheduleDays();
     public IAsyncRelayCommand LoadCommand { get; }
 
     [ObservableProperty]
@@ -104,6 +106,9 @@ public partial class ManagerUpdateWorkerViewModel : ObservableValidator
             LastName = value?.User.LastName ?? string.Empty;
             PhoneNumber = value?.User.PhoneNumber ?? string.Empty;
             BirthDate = value?.User.BirthDate;
+            foreach (var option in ServiceOptions)
+                option.IsSelected = value?.Services.Any(service => service.Id == option.Service.Id) == true;
+            WorkerEditorOptions.LoadSchedule(ScheduleDays, value?.Schedules ?? []);
             ClearErrors();
         }
         finally
@@ -118,6 +123,17 @@ public partial class ManagerUpdateWorkerViewModel : ObservableValidator
         ErrorMessage = null;
         try
         {
+            var optionsResult = await _staffService.GetCreationOptionsAsync(cancellationToken);
+            if (!optionsResult.IsSuccess)
+            {
+                ErrorMessage = optionsResult.Error.Message;
+                return;
+            }
+
+            ServiceOptions.Clear();
+            foreach (var service in optionsResult.Value.Services)
+                ServiceOptions.Add(new ServiceSelectionOption(service));
+
             var result = await _staffService.GetWorkersAsync(cancellationToken);
             if (!result.IsSuccess)
             {
@@ -160,17 +176,35 @@ public partial class ManagerUpdateWorkerViewModel : ObservableValidator
         if (HasErrors)
             return;
 
+        var selectedServiceIds = ServiceOptions.Where(option => option.IsSelected).Select(option => option.Service.Id).ToArray();
+        if (selectedServiceIds.Length == 0)
+        {
+            ErrorMessage = "Оберіть хоча б одну послугу.";
+            return;
+        }
+
+        if (!WorkerEditorOptions.TryGetScheduleEntries(ScheduleDays, out var schedules, out var scheduleError))
+        {
+            ErrorMessage = scheduleError;
+            return;
+        }
+
         IsBusy = true;
         try
         {
+            var updatedWorkerId = SelectedWorker.Id;
+
             var result = await _staffService.UpdateWorkerAsync(
                 new UpdateWorkerRequest(
-                    SelectedWorker!.Id,
+                    updatedWorkerId,
                     FirstName,
                     LastName,
                     PhoneNumber,
-                    BirthDate!.Value),
+                    BirthDate!.Value,
+                    selectedServiceIds,
+                    schedules),
                 cancellationToken);
+
             if (!result.IsSuccess)
             {
                 ErrorMessage = result.Error!.Message;
@@ -182,6 +216,7 @@ public partial class ManagerUpdateWorkerViewModel : ObservableValidator
             _suppressMessageReset = true;
             try
             {
+                SelectedWorker = Workers.FirstOrDefault(w => w.Id == updatedWorkerId) ?? Workers.FirstOrDefault();
                 SuccessMessage = "Дані працівника успішно оновлено.";
             }
             finally

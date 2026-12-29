@@ -2,25 +2,23 @@ using BeautySalon.Navigation;
 using BeautySalon.Services;
 using BeautySalon.Stores;
 using BeautySalon.ViewModels.AuthViewModels;
-using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace BeautySalon.ViewModels.WorkerViewModels;
 
-public partial class WorkerWindowViewModel : BaseWindowViewModel
+public partial class WorkerWindowViewModel : BaseWindowUserViewModel
 {
+    public string WorkerName { get; private set; } = string.Empty;
 
-    public string WorkerName { get; }
-    
     public WorkerWindowViewModel(
         CurrentUserStore currentUserStore,
         IAuthenticationService authenticationService,
         INavigator<GreetingViewModel> greetingNavigator,
         WorkerScheduleViewModel scheduleViewModel,
         WorkerAddAppointmentViewModel addAppointmentViewModel,
-        WorkerStatisticViewModel statisticViewModel) : base(authenticationService, greetingNavigator)
+        WorkerStatisticViewModel statisticViewModel) : base(authenticationService, greetingNavigator, currentUserStore)
     {
-        WorkerName = currentUserStore.User?.FullName ?? string.Empty;
+        RefreshUser();
         ScheduleViewModel = scheduleViewModel;
         AddAppointmentViewModel = addAppointmentViewModel;
         StatisticViewModel = statisticViewModel;
@@ -39,5 +37,14 @@ public partial class WorkerWindowViewModel : BaseWindowViewModel
 
     [RelayCommand]
     private void ShowStatistics() => CurrentPageViewModel = StatisticViewModel;
+
+    protected override void OnUserChanged() => RefreshUser();
+
+    private void RefreshUser()
+    {
+        WorkerName = userStore.User?.FullName ?? string.Empty;
+    }
+
+
 
 }
