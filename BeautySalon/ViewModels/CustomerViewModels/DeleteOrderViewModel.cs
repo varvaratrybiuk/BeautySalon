@@ -38,7 +38,14 @@ public partial class DeleteOrderViewModel : ObservableObject
         LoadCommand = new AsyncRelayCommand(LoadAsync);
     }
 
-    private bool CanCancel() => !IsBusy && SelectedAppointment is not null;
+    partial void OnSelectedAppointmentChanged(CustomerAppointmentRow? value)
+    {
+        ErrorMessage = null;
+        SuccessMessage = null;
+    }
+
+    private bool CanCancel() =>
+        !IsBusy && SelectedAppointment?.Status == AppointmentStatus.Booked;
 
     private async Task LoadAsync(CancellationToken cancellationToken = default)
     {
@@ -81,9 +88,9 @@ public partial class DeleteOrderViewModel : ObservableObject
                 return;
             }
 
-            SuccessMessage = "Запис успішно скасовано.";
             SelectedAppointment = null;
             await RefreshAppointmentsAsync(cancellationToken);
+            SuccessMessage = "Запис успішно скасовано.";
         }
         catch (DbUpdateException)
         {

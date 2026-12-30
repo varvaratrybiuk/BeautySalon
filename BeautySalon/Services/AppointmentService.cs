@@ -2,10 +2,10 @@
 using BeautySalon.Errors;
 using BeautySalon.Errors.ErrorReasons;
 using BeautySalon.Guards;
-using System.Globalization;
 using BeautySalonDB.Enum;
 using BeautySalonDB.Models;
 using BeautySalonDB.Repositories.Interfaces;
+using System.Globalization;
 
 namespace BeautySalon.Services;
 

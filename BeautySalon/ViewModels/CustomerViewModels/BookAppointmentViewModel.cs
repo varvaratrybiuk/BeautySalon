@@ -341,8 +341,8 @@ public partial class BookAppointmentViewModel : ObservableValidator
                 return;
             }
 
-            SuccessMessage = "Запис успішно створено.";
             await RefreshAvailabilityAsync();
+            SuccessMessage = "Запис успішно створено.";
         }
         catch (DbUpdateException)
         {

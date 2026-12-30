@@ -1,8 +1,6 @@
 ﻿using BeautySalonDB.Enum;
 using BeautySalonDB.Models;
-using BeautySalonDB.Repositories;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 
 namespace BeautySalonDB
 {

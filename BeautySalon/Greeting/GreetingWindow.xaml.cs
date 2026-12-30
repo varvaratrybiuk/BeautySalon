@@ -1,6 +1,4 @@
-﻿using BeautySalon.ViewModels.AuthViewModels;
-using System.Windows;
-using System.Windows.Controls;
+﻿using System.Windows.Controls;
 
 namespace BeautySalon
 {

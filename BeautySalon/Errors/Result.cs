@@ -46,10 +46,10 @@ namespace BeautySalon.Errors
         private Result(bool isSuccess, Error? error, TValue? value)
         {
             if (isSuccess && (error is not null || value is null))
-                throw new ArgumentException("A successful result must have a value and no error.");
+                throw new ArgumentException("Успішний результат повинен мати значення і не мати помилки.");
 
-            if (!isSuccess && (error is null || error == Error.None || value is not null))
-                throw new ArgumentException("A failed result must have an error and no value.");
+            if (!isSuccess && (error is null || error == Error.None))
+                throw new ArgumentException("Помилковий результат повинен мати помилку.");
 
             IsSuccess = isSuccess;
             Error = error;

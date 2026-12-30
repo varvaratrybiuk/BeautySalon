@@ -1,17 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace BeautySalonDB.Models
+﻿namespace BeautySalonDB.Models
 {
     public class Service
     {
         private readonly List<AppointmentService> _appointmentServices = [];
         private readonly List<SalonWorker> _salonWorkers = [];
-        public int Id{ get; }
+        public int Id { get; }
         public string Name { get; } = null!;
         public decimal Price { get; private set; }
         public TimeOnly Duration { get; }

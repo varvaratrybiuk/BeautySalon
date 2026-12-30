@@ -1,5 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-using WorkerDayOfWeek = BeautySalonDB.Enum.DayOfWeek;
+﻿using WorkerDayOfWeek = BeautySalonDB.Enum.DayOfWeek;
 
 namespace BeautySalonDB.Models
 {
@@ -18,7 +17,7 @@ namespace BeautySalonDB.Models
         public User User { get; private set; } = null!;
         public IReadOnlyCollection<AppointmentService> AppointmentServices => _appointmentServices.AsReadOnly();
         public IReadOnlyCollection<Service> Services => _services.AsReadOnly();
-        public IReadOnlyCollection<WorkerSchedules> Schedules  => _schedules.AsReadOnly();
+        public IReadOnlyCollection<WorkerSchedules> Schedules => _schedules.AsReadOnly();
         private SalonWorker() { }
 
         internal static SalonWorker CreateForUser(User user, int salonId, string position, IEnumerable<Service> services)

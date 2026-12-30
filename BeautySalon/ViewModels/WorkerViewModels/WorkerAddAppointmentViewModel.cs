@@ -106,6 +106,11 @@ public partial class WorkerAddAppointmentViewModel : ObservableValidator
             nameof(SuccessMessage) or
             nameof(IsBusy) or
             nameof(IsReady) or
+            nameof(CanSelectDate) or
+            nameof(CanSelectTime) or
+            nameof(IsSlotSelectionEnabled) or
+            nameof(IsAvailabilityLoading) or
+            nameof(HasAvailableSlots) or
             nameof(HasErrors) or
             "Item[]"))
         {

@@ -1,7 +1,6 @@
 using BeautySalon.Navigation;
 using BeautySalon.Services;
 using BeautySalon.ViewModels.AuthViewModels;
-using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace BeautySalon.ViewModels.ManagerViewModels;

@@ -1,8 +1,10 @@
 ﻿
 namespace BeautySalonDB.Enum
 {
-    public enum UserRole { 
-        Customer, 
-        Worker, 
-        Manager }
+    public enum UserRole
+    {
+        Customer,
+        Worker,
+        Manager
+    }
 }
