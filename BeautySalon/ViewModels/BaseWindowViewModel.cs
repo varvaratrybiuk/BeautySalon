@@ -4,15 +4,10 @@ using BeautySalon.Stores;
 using BeautySalon.ViewModels.AuthViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BeautySalon.ViewModels
 {
-    public partial class BaseWindowViewModel(IAuthenticationService authenticationService, 
+    public partial class BaseWindowViewModel(IAuthenticationService authenticationService,
         INavigator<GreetingViewModel> greetingNavigator) : ObservableObject
     {
         [ObservableProperty]

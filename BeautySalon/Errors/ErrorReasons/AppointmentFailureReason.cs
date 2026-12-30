@@ -1,6 +1,4 @@
-﻿using BeautySalon.Errors;
-
-namespace BeautySalon.Errors.ErrorReasons;
+﻿namespace BeautySalon.Errors.ErrorReasons;
 
 public static class AppointmentFailureReason
 {

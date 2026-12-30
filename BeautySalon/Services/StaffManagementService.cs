@@ -2,12 +2,11 @@
 using BeautySalon.Errors;
 using BeautySalon.Errors.ErrorReasons;
 using BeautySalon.Guards;
+using BeautySalon.Stores;
 using BeautySalonDB.Models;
-using System;
-using WorkerDayOfWeek = BeautySalonDB.Enum.DayOfWeek;
 using BeautySalonDB.Repositories.Interfaces;
 using Microsoft.AspNetCore.Identity;
-using BeautySalon.Stores;
+using WorkerDayOfWeek = BeautySalonDB.Enum.DayOfWeek;
 
 namespace BeautySalon.Services;
 
@@ -64,9 +63,9 @@ public sealed class StaffManagementService(
 
     public async Task<Result<SalonWorker?>> GetWorkerByIdAsync(int workerId, CancellationToken cancellationToken = default)
     {
-        if(currentUserStore.User is null)
+        if (currentUserStore.User is null)
             return Result<SalonWorker?>.Failure(StaffFailureReason.Forbidden);
-        if(currentUserStore.User.Id != workerId)
+        if (currentUserStore.User.Id != workerId)
             return Result<SalonWorker?>.Failure(StaffFailureReason.Forbidden);
         var worker = await workerRepository.GetActiveByUserIdAsync(workerId, cancellationToken);
         if (worker is null)

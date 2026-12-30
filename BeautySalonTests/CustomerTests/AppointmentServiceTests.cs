@@ -1,11 +1,9 @@
-﻿using System.Reflection;
-using BeautySalon.Errors.ErrorReasons;
+﻿using BeautySalon.Errors.ErrorReasons;
 using BeautySalon.Guards;
-using BeautySalon.Services;
-using BeautySalon.Stores;
 using BeautySalonDB.Models;
 using BeautySalonDB.Repositories.Interfaces;
 using Moq;
+using System.Reflection;
 
 namespace BeautySalonTests.CustomerTests
 {
@@ -132,11 +130,71 @@ namespace BeautySalonTests.CustomerTests
             serviceRepository.Verify(repository => repository.GetActiveAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 
-        private static BeautySalonDB.Models.Service CreateService(int id)
+        [Fact]
+        public async Task BookForCustomerAsync_WhenSelectionIsValid_SavesAppointmentWithBirthdayDiscount()
         {
-            var service = (BeautySalonDB.Models.Service)Activator.CreateInstance(typeof(BeautySalonDB.Models.Service), nonPublic: true)!;
-            SetAutoProperty(service, nameof(BeautySalonDB.Models.Service.Id), id);
-            SetAutoProperty(service, nameof(BeautySalonDB.Models.Service.Duration), new TimeOnly(0, 30));
+            // Arrange
+            var (sut, appointmentRepository, locationRepository, workerRepository, serviceRepository, sessionGuard) = CreateSut();
+            var appointmentDate = DateTime.Today.AddDays(1);
+            var startTime = appointmentDate.AddHours(10);
+            var service = CreateService(id: 5);
+            service.UpdatePrice(100m);
+            var location = CreateLocationWithSchedule(
+                id: 1,
+                (appointmentDate.DayOfWeek, TimeSpan.FromHours(9), TimeSpan.FromHours(18)));
+            var workerUser = User.CreateWorker(
+                "Тест", "Майстер", "(050)-123-45-67", new DateOnly(1990, 1, 1).ToDateTime(default), 1, "Майстер", [service]);
+            var worker = workerUser.SalonWorker!;
+            SetAutoProperty(worker, nameof(SalonWorker.Id), 2);
+            worker.SetSchedules([
+                ((BeautySalonDB.Enum.DayOfWeek)appointmentDate.DayOfWeek,
+                    TimeSpan.FromHours(9), TimeSpan.FromHours(18))]);
+            var customerUser = User.CreateCustomer(
+                "Марія", "Іваненко", "(067)-123-45-67",
+                new DateOnly(1990, appointmentDate.Month, appointmentDate.Day).ToDateTime(default));
+            SetAutoProperty(customerUser.Customer!, nameof(Customer.Id), 11);
+            Appointment? savedAppointment = null;
+
+            sessionGuard
+                .Setup(guard => guard.EnsureCustomerAsync(
+                    It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(SessionGuardResult<Customer>.Success(customerUser.Customer!));
+            workerRepository
+                .Setup(repository => repository.GetActiveAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync([worker]);
+            locationRepository
+                .Setup(repository => repository.GetActiveAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync([location]);
+            serviceRepository
+                .Setup(repository => repository.GetActiveAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync([service]);
+            appointmentRepository
+                .Setup(repository => repository.IsWorkerBusyAsync(
+                    2, startTime, startTime.AddMinutes(30), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(false);
+            appointmentRepository
+                .Setup(repository => repository.Add(It.IsAny<Appointment>()))
+                .Callback<Appointment>(appointment => savedAppointment = appointment);
+
+            // Act
+            var result = await sut.BookForCustomerAsync(1, 2, 5, startTime);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.NotNull(savedAppointment);
+            Assert.Equal(11, savedAppointment.CustomerId);
+            Assert.Equal(startTime, savedAppointment.StartTime);
+            Assert.Equal(5, savedAppointment.DiscountPercent);
+            Assert.Equal(95m, Assert.Single(savedAppointment.AppointmentServices).Price);
+            appointmentRepository.Verify(repository => repository.Add(savedAppointment), Times.Once);
+            appointmentRepository.Verify(repository => repository.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        private static Service CreateService(int id)
+        {
+            var service = (Service)Activator.CreateInstance(typeof(Service), nonPublic: true)!;
+            SetAutoProperty(service, nameof(Service.Id), id);
+            SetAutoProperty(service, nameof(Service.Duration), new TimeOnly(0, 30));
             return service;
         }
 

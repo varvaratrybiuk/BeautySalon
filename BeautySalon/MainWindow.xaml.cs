@@ -1,7 +1,4 @@
-﻿using BeautySalon.Customer;
-using BeautySalonDB;
-using System.Windows;
-using System.Windows.Controls;
+﻿using System.Windows;
 
 namespace BeautySalon
 {

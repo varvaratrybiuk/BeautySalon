@@ -1,5 +1,4 @@
 ﻿using BeautySalon.Services;
-using BeautySalon.ViewModels;
 using BeautySalonDB.Enum;
 using BeautySalonDB.Models;
 using CommunityToolkit.Mvvm.ComponentModel;

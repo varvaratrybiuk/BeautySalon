@@ -5,7 +5,6 @@ using BeautySalon.Stores;
 using BeautySalonDB.Models;
 using BeautySalonDB.Repositories.Interfaces;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 
 namespace BeautySalon.Services
 {
@@ -21,7 +20,7 @@ namespace BeautySalon.Services
         void Logout();
     }
     public sealed record RegisterCustomerRequest(string FirstName, string LastName, string PhoneNumber, DateTime BirthDate, string Password);
-    public sealed class AuthenticationService(IUserRepository userRepository,  
+    public sealed class AuthenticationService(IUserRepository userRepository,
         IPasswordHasher<User> userPasswordHasher,
         CurrentUserStore store) : IAuthenticationService
     {
@@ -67,7 +66,7 @@ namespace BeautySalon.Services
             userRepository.Add(user);
             await userRepository.SaveChangesAsync(cancellationToken);
             return Result.Success();
-    
+
         }
 
         public void Logout() => store.SignOut();

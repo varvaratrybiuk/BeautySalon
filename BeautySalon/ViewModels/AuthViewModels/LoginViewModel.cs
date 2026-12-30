@@ -1,15 +1,14 @@
 ﻿using BeautySalon.Attributes;
 using BeautySalon.Navigation;
-using BeautySalon.Stores;
+using BeautySalon.Services;
 using BeautySalon.ViewModels.CustomerViewModels;
-using BeautySalon.ViewModels.WorkerViewModels;
 using BeautySalon.ViewModels.ManagerViewModels;
+using BeautySalon.ViewModels.WorkerViewModels;
 using BeautySalonDB.Enum;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
-using BeautySalon.Services;
 
 namespace BeautySalon.ViewModels.AuthViewModels
 {

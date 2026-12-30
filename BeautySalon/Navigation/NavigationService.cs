@@ -1,5 +1,4 @@
-﻿using BeautySalon.Navigation;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace BeautySalon.Navigation
 {
@@ -20,7 +19,7 @@ namespace BeautySalon.Navigation
     {
         private readonly NavigationStore _navigationStore = navigationStore;
         private readonly Func<TParameter, TViewModel> _createViewModelWithParam = createViewModelWithParam;
-       
+
         public void Navigate(TParameter parameter)
         {
             _navigationStore.CurrentViewModel = _createViewModelWithParam(parameter);

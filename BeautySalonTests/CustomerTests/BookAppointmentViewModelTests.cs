@@ -1,11 +1,11 @@
-﻿using System.Reflection;
-using System.Runtime.CompilerServices;
-using BeautySalon.Errors;
+﻿using BeautySalon.Errors;
 using BeautySalon.Errors.ErrorReasons;
 using BeautySalon.Services;
 using BeautySalon.ViewModels.CustomerViewModels;
 using BeautySalonDB.Models;
 using Moq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace BeautySalonTests.CustomerTests
 {
@@ -122,7 +122,7 @@ namespace BeautySalonTests.CustomerTests
                 2, 17, 5, date.Date.AddHours(23).AddMinutes(59), It.IsAny<CancellationToken>()), Times.Once);
         }
 
-        
+
         private static Service CreateService(int id)
         {
             var service = (Service)RuntimeHelpers.GetUninitializedObject(typeof(Service));

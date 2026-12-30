@@ -5,9 +5,6 @@ using BeautySalon.Services;
 using BeautySalon.ViewModels.AuthViewModels;
 using Microsoft.EntityFrameworkCore;
 using Moq;
-using System.Data.Common;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace BeautySalonTests.AuthTests
 {
@@ -216,6 +213,6 @@ namespace BeautySalonTests.AuthTests
         }
 
         private sealed class FakeDbUpdateException : DbUpdateException;
-        
+
     }
 }
