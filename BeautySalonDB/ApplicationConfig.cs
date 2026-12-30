@@ -1,78 +1,166 @@
 ﻿using BeautySalonDB.Models;
-using BeautySalonDB.Procedures;
-using BeautySalonDB.Select;
+using BeautySalonDB.Repositories;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace BeautySalonDB
 {
     public class ApplicationConfig : DbContext
     {
-        public DbSet<Customer> Customers { get; set; }
-        public DbSet<Order> Orders { get; set; }
-        public DbSet<Salon_Location> Salon_Locations { get; set; }
-        public DbSet<SalonWorker> SalonWorkers { get; set; }
-        public DbSet<Work> Works { get; set; }
-        
-        public DbSet<InitializateUserCutomer> initializateUserCutomers { get; set; }
-
-        public DbSet<InitializateUserWorker> initializateUserWorkers { get; set; }
-
-        public DbSet<SelectLocation> selectLocations { get; set; }
-        public DbSet<SeeMyOrders> seeMyOrders { get; set; }
-        public DbSet<CustomerStat> customerStat { get; set; }
-        public DbSet<MyWork> myWork { get; set; }
-        public DbSet<WorkStat> workStat { get; set; }
-
-        public DbSet<SelectService> selectServices { get; set; }
-        public DbSet<SalonWorkSelect> salonWorkSelects { get; set; }
-        public DbSet<SelectCustomer> selectCustomer { get; set; }
-        public DbSet<GetAveragePrice> getAveragePriceByWorkers { get; set; }
-        public DbSet<SelectCustomerName> selectCustomerNames { get; set; }
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        public ApplicationConfig()
         {
-            optionsBuilder.UseSqlServer("Server=DESKTOP-M0R9TCP;Database=BeautySalon;Trusted_Connection=True;TrustServerCertificate=true;");
         }
+
+        public ApplicationConfig(DbContextOptions<ApplicationConfig> options)
+            : base(options)
+        {
+        }
+
+        public DbSet<Customer> Customers => Set<Customer>();
+        public DbSet<Appointment> Orders => Set<Appointment>();
+        public DbSet<SalonLocation> Salon_Locations => Set<SalonLocation>();
+        public DbSet<SalonWorker> SalonWorkers => Set<SalonWorker>();
+        public DbSet<Service> Services => Set<Service>();
+        public DbSet<AppointmentService> AppointmentServices => Set<AppointmentService>();
+       
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<Customer>()
-                .HasMany(o => o.orders)
-                .WithOne(o => o.customer)
-                .HasForeignKey(o => o.id_cus).IsRequired();
-            modelBuilder.Entity<Salon_Location>()
-                .HasMany(l => l.workers)
-                .WithOne(l => l.location)
-                .HasForeignKey(l => l.id_salon).IsRequired();
-            modelBuilder.Entity<SalonWorker>()
-                .HasMany(w => w.works)
-                .WithOne(w => w.worker)
-                .HasForeignKey(w => w.id_work).IsRequired();
-            modelBuilder.Entity<Service>()
-                .HasMany(w => w.works)
-                .WithOne(w => w.service)
-                .HasForeignKey(w => w.id_serv).IsRequired();
-            modelBuilder.Entity<Order>()
-                .HasMany(w => w.works)
-                .WithOne(w => w.order)
-                .HasForeignKey(w => w.id_ord).IsRequired();
-            modelBuilder.Entity<InitializateUserCutomer>().HasNoKey();
-            modelBuilder.Entity<InitializateUserWorker>().HasNoKey();
-            modelBuilder.Entity<SelectLocation>().HasNoKey();
-            modelBuilder.Entity<SeeMyOrders>().HasNoKey();
-            modelBuilder.Entity<MyWork>().HasNoKey();
-            modelBuilder.Entity<CustomerStat>().HasNoKey();
-            modelBuilder.Entity<SelectService>().HasNoKey();
-            modelBuilder.Entity<SalonWorkSelect>().HasNoKey();
-            modelBuilder.Entity<WorkStat>().HasNoKey();
-            modelBuilder.Entity<SelectCustomer>().HasNoKey();    
-            modelBuilder.Entity<GetAveragePrice>().HasNoKey();
-            modelBuilder.Entity<SelectCustomerName>().HasNoKey();
-            
+            ConfigureCustomer(modelBuilder);
+            ConfigureAppointment(modelBuilder);
+            ConfigureAppointmentService(modelBuilder);
+            ConfigureService(modelBuilder);
+            ConfigureSalonWorker(modelBuilder);
+            ConfigureSalonLocation(modelBuilder);
+        }
+
+        private static void ConfigureCustomer(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Customer>(entity =>
+            {
+                entity.ToTable("Customers");
+                entity.HasKey(customer => customer.Id);
+                entity.Property(customer => customer.FirstName).HasMaxLength(25).IsRequired();
+                entity.Property(customer => customer.LastName).HasMaxLength(50).IsRequired();
+                entity.Property(customer => customer.PhoneNumber).HasMaxLength(50).IsRequired();
+                entity.Property(customer => customer.BirthDate).IsRequired();
+                entity.Property(customer => customer.PasswordHash).HasMaxLength(256);
+                entity.Property(customer => customer.IsActive).HasDefaultValue(true).IsRequired();
+                entity.HasMany(customer => customer.Appointments)
+                    .WithOne(appointment => appointment.Customer)
+                    .HasForeignKey(appointment => appointment.CustomerId);
+                entity.Navigation(customer => customer.Appointments)
+                    .HasField("_appointments")
+                    .UsePropertyAccessMode(PropertyAccessMode.Field);
+            });
+        }
+
+        private static void ConfigureAppointment(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Appointment>(entity =>
+            {
+                entity.ToTable("Appointments");
+                entity.HasKey(appointment => appointment.Id);
+                entity.Property(appointment => appointment.CustomerId).IsRequired();
+                entity.Property(appointment => appointment.StartTime).IsRequired();
+                entity.Property(appointment => appointment.DiscountPercent).IsRequired();
+                entity.Property(appointment => appointment.Status)
+                    .HasMaxLength(20)
+                    .HasDefaultValue("Booked")
+                    .IsRequired();
+                entity.HasMany(appointment => appointment.AppointmentServices)
+                    .WithOne(appointmentService => appointmentService.Appointment)
+                    .HasForeignKey(appointmentService => appointmentService.AppointmentId);
+                entity.Navigation(appointment => appointment.AppointmentServices)
+                    .HasField("_appointmentServices")
+                    .UsePropertyAccessMode(PropertyAccessMode.Field);
+                entity.Property(a => a.Status)
+                    .HasConversion<string>()
+                    .HasMaxLength(20);
+            });
+        }
+
+        private static void ConfigureAppointmentService(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<AppointmentService>(entity =>
+            {
+                entity.ToTable("AppointmentServices");
+                entity.HasKey(appointmentService => new
+                {
+                    appointmentService.AppointmentId,
+                    appointmentService.ServiceId,
+                    appointmentService.SalonWorkerId
+                });
+                entity.Property(appointmentService => appointmentService.Price)
+                    .HasPrecision(10, 2);
+                entity.HasOne(appointmentService => appointmentService.Service)
+                    .WithMany(service => service.AppointmentServices)
+                    .HasForeignKey(appointmentService => appointmentService.ServiceId);
+                entity.HasOne(appointmentService => appointmentService.SalonWorker)
+                    .WithMany(worker => worker.AppointmentServices)
+                    .HasForeignKey(appointmentService => appointmentService.SalonWorkerId);
+            });
+        }
+
+        private static void ConfigureService(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Service>(entity =>
+            {
+                entity.ToTable("Services");
+                entity.HasKey(service => service.Id);
+                entity.Property(service => service.Name).HasMaxLength(100).IsRequired();
+                entity.Property(service => service.Price).HasPrecision(10, 2).IsRequired();
+                entity.Property(service => service.Duration).HasColumnType("time(0)").IsRequired();
+                entity.Property(service => service.IsActive).HasDefaultValue(true).IsRequired();
+                entity.Navigation(service => service.AppointmentServices)
+                    .HasField("_appointmentServices")
+                    .UsePropertyAccessMode(PropertyAccessMode.Field);
+            });
+        }
+
+        private static void ConfigureSalonWorker(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<SalonWorker>(entity =>
+            {
+                entity.ToTable("SalonWorkers");
+                entity.HasKey(worker => worker.Id);
+                entity.Property(worker => worker.FirstName).HasMaxLength(25).IsRequired();
+                entity.Property(worker => worker.LastName).HasMaxLength(50).IsRequired();
+                entity.Property(worker => worker.PhoneNumber).HasMaxLength(50).IsRequired();
+                entity.Property(worker => worker.Position).HasMaxLength(150).IsRequired();
+                entity.Property(worker => worker.Birthday).IsRequired();
+                entity.Property(worker => worker.SalonId).IsRequired();
+                entity.Property(worker => worker.PasswordHash).HasMaxLength(256);
+                entity.Property(worker => worker.IsActive).HasDefaultValue(true).IsRequired();
+                entity.HasOne(worker => worker.Location)
+                    .WithMany(location => location.Workers)
+                    .HasForeignKey(worker => worker.SalonId);
+                entity.Navigation(worker => worker.AppointmentServices)
+                    .HasField("_appointmentServices")
+                    .UsePropertyAccessMode(PropertyAccessMode.Field);
+                entity.Property(w => w.Role)
+                    .HasConversion<string>()
+                    .HasMaxLength(20)
+                    .HasDefaultValue(Enum.UserRole.Worker);
+            });
+        }
+
+        private static void ConfigureSalonLocation(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<SalonLocation>(entity =>
+            {
+                entity.ToTable("SalonLocations");
+                entity.HasKey(location => location.Id);
+                entity.Property(location => location.City).HasMaxLength(150).IsRequired();
+                entity.Property(location => location.StreetName).HasMaxLength(50).IsRequired();
+                entity.Property(location => location.PhoneNumber).HasMaxLength(50).IsRequired();
+                entity.Property(location => location.Email).HasMaxLength(50).IsRequired();
+                entity.Property(location => location.Rating).HasPrecision(3, 2).IsRequired();
+                entity.Property(location => location.IsActive).HasDefaultValue(true).IsRequired();
+                entity.Navigation(location => location.Workers)
+                    .HasField("_workers")
+                    .UsePropertyAccessMode(PropertyAccessMode.Field);
+            });
         }
 
     }

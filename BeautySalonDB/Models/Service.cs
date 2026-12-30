@@ -9,19 +9,14 @@ namespace BeautySalonDB.Models
 {
     public class Service
     {
-        [Key]
-        public int id_serv { get; set; }
-        public string nameserv { get; set; }
-        public decimal price { get; set; }
-        public TimeOnly duration { get; set; }
-        public ICollection<Work> works { get; set; } = new List<Work>();
-        public Service() { }
-        public Service( string nameserv, decimal price, TimeOnly duration)
-        {
-
-            this.nameserv = nameserv;
-            this.price = price;
-            this.duration = duration;
-        }
+        private readonly List<AppointmentService> _appointmentServices = [];
+        public int Id{ get; }
+        public string Name { get; }
+        public decimal Price { get;  }
+        public TimeOnly Duration { get; }
+        public bool IsActive { get; }
+        public IReadOnlyCollection<AppointmentService> AppointmentServices => _appointmentServices.AsReadOnly();
+        private Service() { }
+       
     }
 }
