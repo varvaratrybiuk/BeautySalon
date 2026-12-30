@@ -11,7 +11,7 @@ public sealed class AppointmentRepository(ApplicationConfig dbContext) : Generic
         int id,
         CancellationToken cancellationToken = default)
     {
-        return WithDetails(dbContext.Orders.AsNoTracking())
+        return WithDetails(dbContext.Appointments.AsNoTracking())
             .SingleOrDefaultAsync(appointment => appointment.Id == id, cancellationToken);
     }
 
@@ -19,10 +19,70 @@ public sealed class AppointmentRepository(ApplicationConfig dbContext) : Generic
         int customerId,
         CancellationToken cancellationToken = default)
     {
-        return await WithDetails(dbContext.Orders.AsNoTracking())
+        return await WithDetails(dbContext.Appointments.AsNoTracking())
             .Where(appointment => appointment.CustomerId == customerId)
             .OrderByDescending(appointment => appointment.StartTime)
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Appointment>> GetForWorkerAsync(
+        int workerId,
+        CancellationToken cancellationToken = default)
+    {
+        return await WithDetails(dbContext.Appointments.AsNoTracking())
+            .Where(appointment => appointment.AppointmentServices.Any(item => item.SalonWorkerId == workerId))
+            .OrderByDescending(appointment => appointment.StartTime)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Appointment>> GetAllForManagerAsync(CancellationToken cancellationToken = default)
+    {
+        return await WithDetails(dbContext.Appointments.AsNoTracking())
+            .Include(appointment => appointment.AppointmentServices)
+                .ThenInclude(item => item.SalonWorker)
+                    .ThenInclude(worker => worker.Location)
+            .OrderByDescending(appointment => appointment.StartTime)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<bool> CancelBookedForCustomerAsync(
+        int appointmentId,
+        int customerId,
+        CancellationToken cancellationToken = default)
+    {
+        var appointment = await dbContext.Appointments.SingleOrDefaultAsync(
+            item => item.Id == appointmentId
+                && item.CustomerId == customerId
+                && item.Status == AppointmentStatus.Booked
+                && item.StartTime > DateTime.Now,
+            cancellationToken);
+
+        if (appointment is null)
+            return false;
+
+        appointment.Cancel();
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    public async Task<bool> CompleteBookedForWorkerAsync(
+        int appointmentId,
+        int workerId,
+        CancellationToken cancellationToken = default)
+    {
+        var appointment = await dbContext.Appointments.SingleOrDefaultAsync(
+            item => item.Id == appointmentId
+                && item.Status == AppointmentStatus.Booked
+                && item.StartTime <= DateTime.Now
+                && item.AppointmentServices.Any(link => link.SalonWorkerId == workerId),
+            cancellationToken);
+
+        if (appointment is null)
+            return false;
+
+        appointment.Complete();
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return true;
     }
 
     public async Task<IReadOnlyList<Appointment>> GetBookedForWorkerStartingBetweenAsync(
@@ -36,7 +96,7 @@ public sealed class AppointmentRepository(ApplicationConfig dbContext) : Generic
             throw new ArgumentException("Кінцева дата діапазону повинна бути пізнішою за початкову.", nameof(endExclusive));
         }
 
-        return await WithDetails(dbContext.Orders.AsNoTracking())
+        return await WithDetails(dbContext.Appointments.AsNoTracking())
             .Where(appointment =>
                 appointment.StartTime >= startInclusive &&
                 appointment.StartTime < endExclusive &&
@@ -46,17 +106,23 @@ public sealed class AppointmentRepository(ApplicationConfig dbContext) : Generic
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<bool> IsWorkerBusyAsync(int workerId, DateTime newStart, DateTime newEnd)
+    public async Task<bool> IsWorkerBusyAsync(
+        int workerId,
+        DateTime newStart,
+        DateTime newEnd,
+        CancellationToken cancellationToken = default)
     {
-        var day = newStart.Date;
+        if (newStart >= newEnd)
+            throw new ArgumentException("Кінцевий час запису має бути пізніше за початковий.", nameof(newEnd));
 
+        var earliestStart = newStart.Date.AddDays(-1);
         var items = await dbContext.AppointmentServices
             .Where(x => x.SalonWorkerId == workerId
                      && x.Appointment.Status == AppointmentStatus.Booked
-                     && x.Appointment.StartTime >= day
+                     && x.Appointment.StartTime >= earliestStart
                      && x.Appointment.StartTime < newEnd)
             .Select(x => new { x.AppointmentId, x.Appointment.StartTime, x.Service.Duration })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         return items
             .GroupBy(x => new { x.AppointmentId, x.StartTime })
@@ -71,9 +137,11 @@ public sealed class AppointmentRepository(ApplicationConfig dbContext) : Generic
     {
         return query
             .Include(appointment => appointment.Customer)
+                .ThenInclude(customer => customer.User)
             .Include(appointment => appointment.AppointmentServices)
                 .ThenInclude(link => link.Service)
             .Include(appointment => appointment.AppointmentServices)
-                .ThenInclude(link => link.SalonWorker);
+                .ThenInclude(link => link.SalonWorker)
+                    .ThenInclude(worker => worker.User);
     }
 }

@@ -1,66 +1,68 @@
-﻿<Page x:Class="BeautySalon.Manager.UpdatePrice"
-      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-      xmlns:local="clr-namespace:BeautySalon.Manager"
-      mc:Ignorable="d" 
-      d:DesignHeight="300" d:DesignWidth="500" Background="White"
-      Title="UpdatePrice">
-
-    <Page.Resources>
-        <Style TargetType="Border">
-            <Setter Property="BorderBrush" Value="LightBlue"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="5"/>
-        </Style>
-        <Style TargetType="DataGrid">
-            <Setter Property="Background" Value="LightBlue" />
-            <Setter Property="BorderBrush" Value="DarkBlue" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="RowBackground" Value="Azure" />
-            <Setter Property="AlternatingRowBackground" Value="LightCyan" />
-            <Setter Property="Foreground" Value="Black" />
-            <Setter Property="FontFamily" Value="Segoe UI" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="RowHeight" Value="30" />
-            <Setter Property="CanUserResizeColumns" Value="True" />
-            <Setter Property="CanUserSortColumns" Value="True" />
-            <Setter Property="Margin" Value="10"/>
-        </Style>
-        <Style TargetType="Button">
-            <Setter Property="Background" Value="LightBlue"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="FontWeight" Value="DemiBold"/>
-            <Setter Property="Height" Value="25"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Width" Value="100"/>
-        </Style>
-    </Page.Resources>
-    <Border>
+﻿<UserControl x:Class="BeautySalon.Manager.UpdatePrice"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d" d:DesignHeight="420" d:DesignWidth="760" Background="{StaticResource BgCanvasBrush}">
+    <b:Interaction.Triggers><b:EventTrigger EventName="Loaded"><b:InvokeCommandAction Command="{Binding LoadCommand}"/></b:EventTrigger></b:Interaction.Triggers>
+    <Border Style="{StaticResource BeautySalonCard}" Margin="20" Padding="20">
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="20"/>
-                <ColumnDefinition Width="auto"/>
+                <ColumnDefinition Width="260"/>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="20"/>
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
-                <RowDefinition Height="20"/>
-                <RowDefinition Height="auto"/>
-                <RowDefinition Height="auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
-                <RowDefinition Height="20"/>
             </Grid.RowDefinitions>
-            <DataGrid x:Name="info" Grid.Row="1" Grid.Column="2" Grid.RowSpan="3" AutoGenerateColumns="False">
+
+            <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Margin="5">
+                <TextBlock Text="Оновити ціни" Style="{StaticResource BeautySalonPageTitle}"/>
+                <TextBlock Text="Відсоток застосовується до поточної ціни." Foreground="{StaticResource InkSecondaryBrush}" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource InlineError}"/>
+                <TextBlock Text="{Binding SuccessMessage}" Style="{StaticResource StatusSuccess}"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Grid.Column="0" Margin="5">
+                <TextBlock Text="Послуга (необов'язково, якщо вибрано всі)" TextWrapping="Wrap"/>
+                <ComboBox ItemsSource="{Binding Services}"
+                  SelectedItem="{Binding SelectedService}"
+                  DisplayMemberPath="Name"
+                  IsEnabled="{Binding IsReady}"
+                  Margin="4"/>
+                <CheckBox Content="Застосувати до всіх послуг"
+                  IsChecked="{Binding ApplyToAll}"
+                  IsEnabled="{Binding IsReady}"
+                  Margin="4"/>
+                <TextBlock Text="Зміна, %" Margin="4"/>
+                <TextBox Style="{StaticResource BeautySalonTextBox}" Text="{Binding Percentage, UpdateSourceTrigger=LostFocus, ValidatesOnNotifyDataErrors=True}"
+                 IsEnabled="{Binding IsReady}"
+                 Margin="4,4,4,0"/>
+                <TextBlock
+                   Text="{Binding [Percentage]}"
+                   Margin="4,2,4,4"/>
+                <Button Content="Оновити ціни"
+                Command="{Binding ApplyCommand}"
+                IsEnabled="{Binding IsReady}"
+                Margin="4"
+                Padding="8,5"/>
+            </StackPanel>
+
+            <DataGrid Grid.Row="1"
+              Grid.Column="1"
+              Grid.RowSpan="2"
+              ItemsSource="{Binding Services}"
+              IsReadOnly="True"
+              AutoGenerateColumns="False"
+              CanUserAddRows="False"
+              Margin="5">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Назва" Binding="{Binding nameserv, Mode = TwoWay}" />
-                    <DataGridTextColumn Header="Ціна" Binding="{Binding price, Mode = TwoWay}" />
+                    <DataGridTextColumn Header="Послуга" Binding="{Binding Name}"/>
+                    <DataGridTextColumn Header="Поточна ціна" Binding="{Binding Price, Converter={StaticResource UahCurrencyConverter}, StringFormat={}{0:N2}}"/>
                 </DataGrid.Columns>
             </DataGrid>
-            <TextBlock Margin ="5, 0, 0, 0" Text="Відсоток: (0,1)" Grid.Row="1" Grid.Column="1"/>
-            <TextBox x:Name="procent"  Margin ="5" Grid.Row="2" Grid.Column="1"/>
-            <Button Content="Оновити" Grid.Row="3" Grid.Column="1" Click="Button_Click"/>
         </Grid>
     </Border>
-</Page>
+</UserControl>

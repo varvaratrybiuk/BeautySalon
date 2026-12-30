@@ -10,6 +10,9 @@
     <Compile Update="Customer\ChangeInform.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="Customer\CustomerWindow.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="Customer\DeleteOrder.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -29,6 +32,9 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Update="Customer\SeeMyAllOrders.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="MainWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
     <Compile Update="Manager\AddWorker.xaml.cs">
@@ -73,9 +79,6 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Update="Greeting\LogPage.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="Customer\CustomerWindow.xaml">
       <SubType>Designer</SubType>
     </Page>
     <Page Update="Greeting\GreetingWindow.xaml">

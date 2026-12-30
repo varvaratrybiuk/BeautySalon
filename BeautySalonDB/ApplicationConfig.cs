@@ -1,4 +1,5 @@
-﻿using BeautySalonDB.Models;
+﻿using BeautySalonDB.Enum;
+using BeautySalonDB.Models;
 using BeautySalonDB.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -17,12 +18,15 @@ namespace BeautySalonDB
         }
 
         public DbSet<Customer> Customers => Set<Customer>();
-        public DbSet<Appointment> Orders => Set<Appointment>();
-        public DbSet<SalonLocation> Salon_Locations => Set<SalonLocation>();
+        public DbSet<Appointment> Appointments => Set<Appointment>();
+        public DbSet<SalonLocation> SalonLocations => Set<SalonLocation>();
         public DbSet<SalonWorker> SalonWorkers => Set<SalonWorker>();
         public DbSet<Service> Services => Set<Service>();
         public DbSet<AppointmentService> AppointmentServices => Set<AppointmentService>();
-       
+        public DbSet<User> Users => Set<User>();
+        public DbSet<WorkerSchedules> WorkerSchedules => Set<WorkerSchedules>();
+        public DbSet<SalonSchedules> SalonSchedules => Set<SalonSchedules>();
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -32,6 +36,39 @@ namespace BeautySalonDB
             ConfigureService(modelBuilder);
             ConfigureSalonWorker(modelBuilder);
             ConfigureSalonLocation(modelBuilder);
+            ConfigureWorkerSchedules(modelBuilder);
+            ConfigureSalonSchedules(modelBuilder);
+            ConfigureUser(modelBuilder);
+        }
+
+        private static void ConfigureUser(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<User>(entity =>
+            {
+                entity.ToTable("Users");
+                entity.HasKey(user => user.Id);
+                entity.Property(user => user.FirstName).HasMaxLength(25).IsRequired();
+                entity.Property(user => user.LastName).HasMaxLength(50).IsRequired();
+                entity.Property(user => user.PhoneNumber).HasMaxLength(50).IsRequired();
+                entity.Property(user => user.BirthDate).IsRequired();
+                entity.Property(user => user.PasswordHash).HasMaxLength(256);
+                entity.Property(u => u.Role)
+                    .HasConversion<string>()
+                    .HasMaxLength(20)
+                    .IsRequired();
+            });
+
+            modelBuilder.Entity<Customer>()
+                .HasOne(c => c.User)
+                .WithOne(u => u.Customer)
+                .HasForeignKey<Customer>(c => c.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<SalonWorker>()
+                .HasOne(w => w.User)
+                .WithOne(u => u.SalonWorker)
+                .HasForeignKey<SalonWorker>(w => w.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
 
         private static void ConfigureCustomer(ModelBuilder modelBuilder)
@@ -40,11 +77,6 @@ namespace BeautySalonDB
             {
                 entity.ToTable("Customers");
                 entity.HasKey(customer => customer.Id);
-                entity.Property(customer => customer.FirstName).HasMaxLength(25).IsRequired();
-                entity.Property(customer => customer.LastName).HasMaxLength(50).IsRequired();
-                entity.Property(customer => customer.PhoneNumber).HasMaxLength(50).IsRequired();
-                entity.Property(customer => customer.BirthDate).IsRequired();
-                entity.Property(customer => customer.PasswordHash).HasMaxLength(256);
                 entity.Property(customer => customer.IsActive).HasDefaultValue(true).IsRequired();
                 entity.HasMany(customer => customer.Appointments)
                     .WithOne(appointment => appointment.Customer)
@@ -66,7 +98,7 @@ namespace BeautySalonDB
                 entity.Property(appointment => appointment.DiscountPercent).IsRequired();
                 entity.Property(appointment => appointment.Status)
                     .HasMaxLength(20)
-                    .HasDefaultValue("Booked")
+                    .HasDefaultValue(AppointmentStatus.Booked)
                     .IsRequired();
                 entity.HasMany(appointment => appointment.AppointmentServices)
                     .WithOne(appointmentService => appointmentService.Appointment)
@@ -124,24 +156,24 @@ namespace BeautySalonDB
             {
                 entity.ToTable("SalonWorkers");
                 entity.HasKey(worker => worker.Id);
-                entity.Property(worker => worker.FirstName).HasMaxLength(25).IsRequired();
-                entity.Property(worker => worker.LastName).HasMaxLength(50).IsRequired();
-                entity.Property(worker => worker.PhoneNumber).HasMaxLength(50).IsRequired();
                 entity.Property(worker => worker.Position).HasMaxLength(150).IsRequired();
-                entity.Property(worker => worker.Birthday).IsRequired();
                 entity.Property(worker => worker.SalonId).IsRequired();
-                entity.Property(worker => worker.PasswordHash).HasMaxLength(256);
                 entity.Property(worker => worker.IsActive).HasDefaultValue(true).IsRequired();
                 entity.HasOne(worker => worker.Location)
                     .WithMany(location => location.Workers)
                     .HasForeignKey(worker => worker.SalonId);
+                entity.Navigation(worker => worker.Schedules)
+                    .HasField("_schedules")
+                    .UsePropertyAccessMode(PropertyAccessMode.Field);
+                entity.HasMany(w => w.Services)
+                    .WithMany(s => s.SalonWorkers)
+                    .UsingEntity<Dictionary<string, object>>(
+                        "WorkerServices",
+                        r => r.HasOne<Service>().WithMany().HasForeignKey("ServiceId"),
+                        l => l.HasOne<SalonWorker>().WithMany().HasForeignKey("SalonWorkerId"));
                 entity.Navigation(worker => worker.AppointmentServices)
                     .HasField("_appointmentServices")
                     .UsePropertyAccessMode(PropertyAccessMode.Field);
-                entity.Property(w => w.Role)
-                    .HasConversion<string>()
-                    .HasMaxLength(20)
-                    .HasDefaultValue(Enum.UserRole.Worker);
             });
         }
 
@@ -160,6 +192,37 @@ namespace BeautySalonDB
                 entity.Navigation(location => location.Workers)
                     .HasField("_workers")
                     .UsePropertyAccessMode(PropertyAccessMode.Field);
+                entity.Navigation(location => location.Schedules)
+                    .HasField("_schedules")
+                    .UsePropertyAccessMode(PropertyAccessMode.Field);
+            });
+        }
+
+        private static void ConfigureWorkerSchedules(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<WorkerSchedules>(entity =>
+            {
+                entity.ToTable("WorkerSchedules");
+                entity.HasKey(ws => new { ws.SalonWorkerId, ws.DayOfWeek });
+                entity.Property(ws => ws.StartTime).IsRequired();
+                entity.Property(ws => ws.EndTime).IsRequired();
+                entity.HasOne(ws => ws.Worker)
+                    .WithMany(w => w.Schedules)
+                    .HasForeignKey(ws => ws.SalonWorkerId);
+            });
+        }
+
+        private static void ConfigureSalonSchedules(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<SalonSchedules>(entity =>
+            {
+                entity.ToTable("SalonSchedules");
+                entity.HasKey(ss => new { ss.SalonId, ss.DayOfWeek });
+                entity.Property(ss => ss.StartTime).IsRequired();
+                entity.Property(ss => ss.EndTime).IsRequired();
+                entity.HasOne(ss => ss.Salon)
+                    .WithMany(s => s.Schedules)
+                    .HasForeignKey(ss => ss.SalonId);
             });
         }
 

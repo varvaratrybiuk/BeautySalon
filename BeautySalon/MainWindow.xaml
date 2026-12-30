@@ -1,0 +1,62 @@
+﻿<Window x:Class="BeautySalon.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vms="clr-namespace:BeautySalon.ViewModels.AuthViewModels"
+        xmlns:customerVms="clr-namespace:BeautySalon.ViewModels.CustomerViewModels"
+        xmlns:workerVms="clr-namespace:BeautySalon.ViewModels.WorkerViewModels"
+        xmlns:managerVms="clr-namespace:BeautySalon.ViewModels.ManagerViewModels"
+        xmlns:views="clr-namespace:BeautySalon"
+        xmlns:customerViews="clr-namespace:BeautySalon.Customer"
+        xmlns:managerViews="clr-namespace:BeautySalon.Manager"
+        mc:Ignorable="d"
+        Title="Салон краси"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        ResizeMode="NoResize">
+    <Window.Resources>
+        <Style TargetType="Border">
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe UI, Arial, sans-serif"/>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.Resources>
+            <DataTemplate DataType="{x:Type vms:GreetingViewModel}">
+                <views:GreetingView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type customerVms:CustomerWindowViewModel}">
+                <customerViews:CustomerWindow />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type workerVms:WorkerWindowViewModel}">
+                <views:WorkerWindow />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type managerVms:ManagerWindowViewModel}">
+                <managerViews:ManagerWindow />
+            </DataTemplate>
+        </Grid.Resources>
+
+        <Border Grid.Row="0" Background="{StaticResource InkPrimaryBrush}" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <Grid>
+                <TextBlock Text="САЛОН КРАСИ" Foreground="{StaticResource SurfaceBrush}"
+                           FontFamily="Segoe UI, Arial, sans-serif" FontSize="12" FontWeight="SemiBold"
+                           VerticalAlignment="Center" Margin="14,0,0,0"/>
+                <Button Content="✕" Click="CloseButton_Click"
+                        HorizontalAlignment="Right" Width="40" Height="40"
+                        Style="{StaticResource BeautySalonWindowCloseButton}"
+                        BorderBrush="Transparent" BorderThickness="0" Padding="0"
+                        Background="Transparent" Foreground="#FFFFFF" FontSize="15"/>
+            </Grid>
+        </Border>
+
+        <ContentControl Grid.Row="1" Content="{Binding CurrentViewModel}" />
+    </Grid>
+</Window>

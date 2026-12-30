@@ -11,16 +11,17 @@ namespace BeautySalonDB.Models
     {
         private readonly List<Appointment> _appointments = [];
         public int Id { get; }
-        public string FirstName { get; }
-        public string LastName { get; }
-        public string PhoneNumber { get; }
-        public DateTime BirthDate { get; }
-        public string? PasswordHash { get; }
-        public bool IsActive { get; }
+        public int UserId { get; private set; }
+        public bool IsActive { get; private set; } = true;
         public IReadOnlyCollection<Appointment> Appointments => _appointments.AsReadOnly();
+        public User User { get; private set; } = null!;
 
         private Customer() { }
 
+        internal static Customer CreateForUser(User user)
+        {
+            return new Customer { User = user };
+        }
 
 
     }

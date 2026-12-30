@@ -1,5 +1,4 @@
 ﻿using BeautySalonDB;
-using BeautySalonDB.Select;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,35 +19,13 @@ namespace BeautySalon.Manager
     /// <summary>
     /// Interaction logic for UpdatePrice.xaml
     /// </summary>
-    public partial class UpdatePrice : Page
+    public partial class UpdatePrice : UserControl
     {
-        private static List<SelectService> services = new();
         public UpdatePrice()
         {
             InitializeComponent();
-            DataAccess dataAccess = new DataAccess();
-            services = dataAccess.SelectServ();
-            info.ItemsSource = services;
+            
         }
 
-        private void Button_Click(object sender, RoutedEventArgs e)
-        {
-            if(procent.Text != "")
-            {
-                if(float.TryParse(procent.Text, out var numproc))
-                {
-                    DataAccess dataAccess = new DataAccess();
-                    if (info.SelectedIndex == -1) {
-                        dataAccess.UpdateAllPrice(numproc);
-                    }
-                    else
-                    {
-                        dataAccess.UpdatePrice(numproc, services[info.SelectedIndex].id_serv);
-                    }
-                    services = dataAccess.SelectServ();
-                    info.ItemsSource = services;
-                }
-            }
-        }
     }
 }

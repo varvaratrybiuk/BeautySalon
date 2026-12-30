@@ -4,5 +4,6 @@ namespace BeautySalonDB.Repositories.Interfaces;
 
 public interface ICustomerRepository : IRepository<Customer>
 {
-    Task<Customer?> GetActiveByPhoneNumberAsync(string phoneNumber, CancellationToken cancellationToken = default);
+    Task<Customer?> GetActiveByUserIdAsync(int userId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Customer>> GetActiveAsync(CancellationToken cancellationToken = default);
 }

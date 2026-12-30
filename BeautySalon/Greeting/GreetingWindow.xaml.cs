@@ -1,44 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using BeautySalon.ViewModels.AuthViewModels;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace BeautySalon
 {
-    /// <summary>
-    /// Interaction logic for Window1.xaml
-    /// </summary>
-    public partial class Window1 : Window
+    public partial class GreetingView : UserControl
     {
-        public Window1()
+        public GreetingView()
         {
             InitializeComponent();
-            LogReg.Content = new LogPage();
         }
 
-      
-        private void openLog_click(object sender, RoutedEventArgs e)
-        {
-            LogReg.Content = new LogPage();
-        }
-
-        private void openReg_click(object sender, RoutedEventArgs e)
-        {
-            LogReg.Content = new RegPage();
-        }
-
-        private void close_click(object sender, RoutedEventArgs e)
-        {
-            this.Close();
-        }
     }
 }

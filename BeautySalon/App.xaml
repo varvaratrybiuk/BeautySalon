@@ -1,9 +1,15 @@
 ﻿<Application x:Class="BeautySalon.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:BeautySalon"
-             StartupUri="Greeting\GreetingWindow.xaml">
+             xmlns:converters="clr-namespace:BeautySalon.Converters"
+             xmlns:local="clr-namespace:BeautySalon">
     <Application.Resources>
-         
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="BeautySalonCommonStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <converters:UahCurrencyConverter x:Key="UahCurrencyConverter"/>
+            <converters:UkrainianPhoneNumberConverter x:Key="UkrainianPhoneNumberConverter"/>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>
